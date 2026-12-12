@@ -66,7 +66,7 @@ jobs:
       - name: Run Unit Tests
         run: gradle :app:testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon
 
-      - name: Prepare Release Keystore (from Secrets or CI fallback)
+      - name: Prepare Release Keystore (from Secrets or consistent CI keystore)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -77,6 +77,15 @@ jobs:
             echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          elif [ -f debug.keystore ]; then
+            # Reuse the repository's consistent keystore certificate so every future Release APK
+            # installs directly as an in-place update without "package conflicts with an existing package".
+            cp debug.keystore my-upload-key.jks
+            keytool -changealias -keystore my-upload-key.jks \
+              -storepass android -alias androiddebugkey -destalias upload -keypass android
+            echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=android" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=android" >> "$GITHUB_ENV"
           else
             keytool -genkeypair -v -keystore my-upload-key.jks \
               -storepass kantaparchi123 -alias upload -keypass kantaparchi123 \
