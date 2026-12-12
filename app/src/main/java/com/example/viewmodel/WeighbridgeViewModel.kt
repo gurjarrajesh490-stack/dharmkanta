@@ -13,6 +13,7 @@ import com.example.data.local.PrintSettingsStore
 import com.example.data.local.SlipStatus
 import com.example.data.local.WeighbridgeSlipEntity
 import com.example.data.repository.WeighbridgeRepository
+import com.example.util.ParsedSlipData
 import com.example.util.SlipDateTimeUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -325,6 +326,40 @@ class WeighbridgeViewModel(application: Application) : AndroidViewModel(applicat
             rstNo = company?.formattedNextRst() ?: "1001",
             isRstManuallyEdited = false,
             chargesText = "100"
+        )
+    }
+
+    fun showTransientMessage(message: String) {
+        _events.tryEmit(UiEvent.ShowMessage(message))
+    }
+
+    fun applyParsedPhotoSlip(parsed: ParsedSlipData) {
+        if (parsed.detectedFieldCount == 0) {
+            _events.tryEmit(UiEvent.ShowMessage("Photo uploaded, par slip text clear nahi mila. Manually fields check karein."))
+            return
+        }
+        val nowDt = SlipDateTimeUtils.nowDisplayDateTime()
+        _formState.update { current ->
+            val newGrossText = parsed.grossWeightKg?.toString() ?: current.grossWeightText
+            val newTareText = parsed.tareWeightKg?.toString() ?: current.tareWeightText
+            current.copy(
+                rstNo = parsed.rstNo?.takeIf { it.isNotBlank() } ?: current.rstNo,
+                isRstManuallyEdited = if (!parsed.rstNo.isNullOrBlank()) true else current.isRstManuallyEdited,
+                vehicleNo = parsed.vehicleNo?.takeIf { it.isNotBlank() } ?: current.vehicleNo,
+                partyName = parsed.partyName?.takeIf { it.isNotBlank() } ?: current.partyName,
+                material = parsed.material?.takeIf { it.isNotBlank() } ?: current.material,
+                grossWeightText = newGrossText,
+                tareWeightText = newTareText,
+                grossDateTime = parsed.grossDateTime
+                    ?: if (parsed.grossWeightKg != null && current.grossDateTime.isBlank()) nowDt else current.grossDateTime,
+                tareDateTime = parsed.tareDateTime
+                    ?: if (parsed.tareWeightKg != null && current.tareDateTime.isBlank()) nowDt else current.tareDateTime,
+                chargesText = parsed.chargesRs ?: current.chargesText,
+                validationError = null
+            )
+        }
+        _events.tryEmit(
+            UiEvent.ShowMessage("Slip photo se ${parsed.detectedFieldCount} fields auto-fill ho gayi! Same format ready hai.")
         )
     }
 

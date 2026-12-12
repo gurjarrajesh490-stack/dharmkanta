@@ -100,6 +100,30 @@ class SlipPrintHelper {
         }
     }
 
+    fun shareSlipImage(
+        context: Context,
+        slip: WeighbridgeSlipEntity,
+        onError: (String) -> Unit = {}
+    ) {
+        try {
+            val pngFile = SlipImageRenderer.renderSlipToPngFile(context, slip)
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                pngFile
+            )
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                clipData = android.content.ClipData.newRawUri("Kanta Parchi", uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(sendIntent, "Share Kanta Parchi"))
+        } catch (e: Exception) {
+            onError(e.message ?: "Unable to share Kanta Parchi.")
+        }
+    }
+
     fun shareSlipText(
         context: Context,
         slip: WeighbridgeSlipEntity,
@@ -108,9 +132,9 @@ class SlipPrintHelper {
         val text = SlipHtmlBuilder.buildPlainTextReceipt(slip, config)
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Weight Slip ${slip.rstNo} - ${slip.vehicleNo}")
+            putExtra(Intent.EXTRA_SUBJECT, "Kanta Parchi ${slip.rstNo}")
             putExtra(Intent.EXTRA_TEXT, text)
         }
-        context.startActivity(Intent.createChooser(sendIntent, "Share Weight Slip"))
+        context.startActivity(Intent.createChooser(sendIntent, "Share Kanta Parchi"))
     }
 }

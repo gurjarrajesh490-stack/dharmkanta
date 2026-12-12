@@ -513,7 +513,8 @@
                 <div class="section-title" style="margin:0; color:var(--amber);">Live Continuous Fanfold Preview</div>
                 <small id="preview-dims-label" style="color:var(--muted); font-family:Consolas,monospace;"></small>
               </div>
-              <div style="display:flex; gap:6px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-outline" onclick="shareKantaParchiImage()" title="Share or save ONLY the clean Kanta Parchi image">Share Parchi</button>
                 <button class="btn btn-sm btn-outline" onclick="downloadDotMatrixTxt()" title="Download plain text with zero form-feed for TVS/Epson dot-matrix exact next-line stop">Dot-Matrix (.txt)</button>
                 <button class="btn btn-sm btn-primary" onclick="printCurrentPreview()">Print Preview</button>
               </div>
@@ -1096,6 +1097,150 @@
       showToast('Saved Dot-Matrix .txt (drop on Print-DotMatrix-NextLine.bat for exact next-line stop)');
     }
 
+    function renderKantaParchiCanvas(slip) {
+      const W = 1120;
+      const padX = 56;
+      const padTop = 52;
+      const padBottom = 48;
+      const lineGap = 44;
+      const dashGap = 24;
+
+      const addrLines = String(slip.companyAddress || '')
+        .trim()
+        .split(/\r?\n/)
+        .map(s => s.trim().toUpperCase())
+        .filter(Boolean);
+      const phone = String(slip.companyPhones || '').trim();
+
+      let totalH = padTop + 42 + addrLines.length * 34 + dashGap * 2 + lineGap * 2 + dashGap * 2 + lineGap * 3 + dashGap * 2 + lineGap + dashGap * 2 + (phone ? 38 : 0) + padBottom;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = Math.ceil(totalH);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, canvas.height);
+
+      const centerX = W / 2;
+      const rightX = W - padX;
+      let y = padTop + 30;
+
+      const drawDash = () => {
+        y += dashGap * 0.45;
+        ctx.save();
+        ctx.strokeStyle = '#222222';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([14, 8]);
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(rightX, y);
+        ctx.stroke();
+        ctx.restore();
+        y += dashGap * 1.55;
+      };
+
+      ctx.fillStyle = '#111111';
+      ctx.textAlign = 'center';
+      ctx.font = '400 34px "Courier New", Courier, monospace';
+      ctx.fillText(String(slip.companyName || 'WEIGHBRIDGE SLIP').toUpperCase(), centerX, y);
+      y += 38;
+
+      ctx.font = '400 24px "Courier New", Courier, monospace';
+      addrLines.forEach(line => {
+        ctx.fillText(line, centerX, y);
+        y += 34;
+      });
+
+      drawDash();
+
+      ctx.textAlign = 'left';
+      ctx.font = '400 26px "Courier New", Courier, monospace';
+      const col2X = padX + (rightX - padX) * 0.52;
+      ctx.fillText(`RST No.    : ${slip.rstNo || '---'}`, padX, y);
+      ctx.fillText(`Vehicle No.: ${String(slip.vehicleNo || '---').toUpperCase()}`, col2X, y);
+      y += lineGap;
+      ctx.fillText(`Party name : ${String(slip.partyName || '---').toUpperCase()}`, padX, y);
+      ctx.fillText(`MATERIAL   : ${String(slip.material || '---').toUpperCase()}`, col2X, y);
+      y += 14;
+
+      drawDash();
+
+      const gDt = splitDtParts(slip.grossDateTime);
+      const tDt = splitDtParts(slip.tareDateTime);
+      const wtRightX = padX + 360;
+      const dateX = padX + 410;
+      const timeX = padX + 770;
+
+      const drawWt = (lbl, kg, d, t) => {
+        ctx.textAlign = 'left';
+        ctx.fillText(lbl.padEnd(5, ' ') + ' :', padX, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(fmtDotKg(kg), wtRightX, y);
+        ctx.textAlign = 'left';
+        if (d) ctx.fillText(`Date: ${d}`, dateX, y);
+        if (t) ctx.fillText(`Time: ${t}`, timeX, y);
+        y += lineGap;
+      };
+
+      drawWt('Gross', slip.grossWeightKg, gDt.date, gDt.time);
+      drawWt('Tare', slip.tareWeightKg, tDt.date, tDt.time);
+      drawWt('Net', slip.netWeightKg, '', '');
+      y -= 26;
+
+      drawDash();
+
+      const chg = Number(slip.chargesRs || 0);
+      const chgStr = Number.isInteger(chg) ? String(chg) : chg.toFixed(2);
+      ctx.textAlign = 'left';
+      ctx.fillText(`Charges    : Rs      ${chgStr}`, padX, y);
+      y += 14;
+
+      drawDash();
+
+      if (phone) {
+        ctx.textAlign = 'center';
+        ctx.fillText(`Ph : ${phone}`, centerX, y + 6);
+      }
+
+      return canvas;
+    }
+
+    async function shareKantaParchiImage(slipObj) {
+      const slip = slipObj || collectFormSlip();
+      const canvas = renderKantaParchiCanvas(slip);
+      const safeRst = String(slip.rstNo || 'SLIP').replace(/[^A-Za-z0-9_-]/g, '_');
+      const fileName = `KantaParchi_${safeRst}.png`;
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return showToast('Could not generate Kanta Parchi image.');
+        const file = new File([blob], fileName, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file] });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        // Copy to clipboard when supported (instant Ctrl+V into WhatsApp Web) & save clean PNG
+        let copied = false;
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            copied = true;
+          }
+        } catch {}
+
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        a.click();
+        showToast(copied ? 'Kanta Parchi image copied & saved (Paste Ctrl+V in WhatsApp)' : `Saved ${fileName} for sharing`);
+      }, 'image/png');
+    }
+
     function renderLivePreview() {
       const slip = collectFormSlip();
       const ledEl = document.getElementById('led-net-display');
@@ -1330,7 +1475,8 @@
           </div>
           <div class="btn-row" style="margin-top:10px;" onclick="event.stopPropagation()">
             ${s.status === 'PENDING' ? `<button class="btn btn-sm btn-primary" onclick="loadSlipForEdit(${s.id})">Complete 2nd Weight</button>` : ''}
-            <button class="btn btn-sm btn-navy" onclick="reprintById(${s.id})">Half-Page Reprint</button>
+            <button class="btn btn-sm btn-navy" onclick="reprintById(${s.id})">Print</button>
+            <button class="btn btn-sm btn-outline" onclick="shareById(${s.id})">Share Parchi</button>
             <button class="btn btn-sm btn-outline" onclick="loadSlipForEdit(${s.id})">Edit</button>
             <button class="btn btn-sm btn-danger" onclick="deleteSlip(${s.id})">Delete</button>
           </div>
@@ -1340,7 +1486,7 @@
       if (sel) {
         document.getElementById('history-detail-preview').innerHTML =
           buildSlipMarkup(sel, false) +
-          `<div class="btn-row"><button class="btn btn-primary" style="width:100%;" onclick="reprintById(${sel.id})">One-Click Half-Page Reprint (${esc(sel.rstNo)})</button></div>`;
+          `<div class="btn-row"><button class="btn btn-outline" style="flex:1;" onclick="shareById(${sel.id})">Share Parchi Image</button><button class="btn btn-primary" style="flex:1.2;" onclick="reprintById(${sel.id})">Print (${esc(sel.rstNo)})</button></div>`;
       }
     }
 
@@ -1348,6 +1494,10 @@
     function reprintById(id) {
       const s = state.slips.find(x => x.id === id);
       if (s) printSlipObject(s);
+    }
+    function shareById(id) {
+      const s = state.slips.find(x => x.id === id);
+      if (s) shareKantaParchiImage(s);
     }
     function deleteSlip(id) {
       if (!confirm('Delete this weight slip permanently?')) return;

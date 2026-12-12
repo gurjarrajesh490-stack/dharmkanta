@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PendingActions
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -452,6 +453,7 @@ fun HistoryScreen(
                         isDesktopSelected = isSelectedOnDesktop,
                         onCompletePending = { onCompletePendingSlip(slip) },
                         onReprint = { onReprintSlip(slip) },
+                        onShare = { onShareSlip(slip) },
                         onPreview = {
                             if (isDesktopLayout) {
                                 selectedDesktopSlipId = slip.id
@@ -560,6 +562,7 @@ private fun HistorySlipCard(
     isDesktopSelected: Boolean = false,
     onCompletePending: () -> Unit,
     onReprint: () -> Unit,
+    onShare: () -> Unit,
     onPreview: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
@@ -748,6 +751,16 @@ private fun HistorySlipCard(
                                 contentDescription = stringResource(R.string.cd_print_slip)
                             )
                         }
+                    }
+                    IconButton(
+                        onClick = onShare,
+                        modifier = Modifier.testTag("share_slip_button_${slip.id}")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Share Kanta Parchi",
+                            tint = MaterialTheme.colorScheme.secondary
+                        )
                     }
                     IconButton(
                         onClick = onPreview,

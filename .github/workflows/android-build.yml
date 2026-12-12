@@ -66,6 +66,12 @@ jobs:
       - name: Run Unit Tests
         run: gradle :app:testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon
 
+      - name: Cache Fallback Release Keystore
+        uses: actions/cache@v4
+        with:
+          path: .ci-keystore/my-upload-key.jks
+          key: kanta-parchi-ci-keystore-v1
+
       - name: Prepare Release Keystore (from Secrets or consistent CI keystore)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -77,7 +83,7 @@ jobs:
             echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
-          elif [ -f debug.keystore ]; then
+          elif [ -f debug.keystore.base64 ] && [ -f debug.keystore ]; then
             # Reuse the repository's consistent keystore certificate so every future Release APK
             # installs directly as an in-place update without "package conflicts with an existing package".
             cp debug.keystore my-upload-key.jks
@@ -87,10 +93,14 @@ jobs:
             echo "STORE_PASSWORD=android" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=android" >> "$GITHUB_ENV"
           else
-            keytool -genkeypair -v -keystore my-upload-key.jks \
-              -storepass kantaparchi123 -alias upload -keypass kantaparchi123 \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Kanta Parchi,O=Kanta Parchi,C=IN"
+            mkdir -p .ci-keystore
+            if [ ! -f .ci-keystore/my-upload-key.jks ]; then
+              keytool -genkeypair -v -keystore .ci-keystore/my-upload-key.jks \
+                -storepass kantaparchi123 -alias upload -keypass kantaparchi123 \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname "CN=Kanta Parchi,O=Kanta Parchi,C=IN"
+            fi
+            cp .ci-keystore/my-upload-key.jks my-upload-key.jks
             echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=kantaparchi123" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=kantaparchi123" >> "$GITHUB_ENV"
@@ -132,15 +142,15 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.${{ github.run_number }}
-          name: Kanta Parchi v1.2.${{ github.run_number }} (APK + AAB + Desktop)
+          tag_name: v1.3.${{ github.run_number }}
+          name: Kanta Parchi v1.3.${{ github.run_number }} (APK + AAB + Desktop)
           make_latest: true
           body: |
-            ### Direct App Downloads — Kanta Parchi v1.2
+            ### Direct App Downloads — Kanta Parchi v1.3
             - **Android Release APK (`KantaParchi-Release.apk`)**: Install directly on Android phones, tablets, and ChromeOS.
             - **Google Play Bundle (`KantaParchi-Release.aab`)**: Upload directly to Google Play Console.
             - **Desktop App (`KantaParchi-Desktop-App.zip`)**: Extract and double-click `Launch-KantaParchi-Windows.bat` (or drag `.txt` slips onto `Print-DotMatrix-NextLine.bat` for TVS/Epson exact next-line stop).
-            - **What's Fixed in v1.2**: Exact classic Kanta Parchi layout with crisp regular-weight 13pt monospace font (no thick bold blocks), clean `----` dashed horizontal lines, zero outer border, Portrait/Landscape unlocked, and compact zero-bottom-gap Next-Line Stop printing.
+            - **What's New in v1.3**: 1-tap **Share Parchi** shares ONLY the clean classic Kanta Parchi slip as a crisp PNG image (no extra UI, borders, or banners) on both Android and Desktop.
           files: |
             release-downloads/KantaParchi-Release.apk
             release-downloads/KantaParchi-Release.aab

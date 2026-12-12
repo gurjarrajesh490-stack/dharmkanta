@@ -583,7 +583,7 @@ fun FullSlipPreviewDialog(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Share Text")
+                        Text("Share Parchi")
                     }
 
                     Button(
