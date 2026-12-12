@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanta Parchi — Weighbridge Weight Slip Workstation</title>
+  <link rel="icon" type="image/png" href="favicon-64.png" />
+  <style id="dynamic-page-style">
+    @page { size: 10in 6in; margin: 0.25in; }
+  </style>
+  <style>
+    :root {
+      --navy: #132238;
+      --steel: #1E3A5F;
+      --amber: #D97706;
+      --amber-bright: #F59E0B;
+      --amber-soft: #FEF3C7;
+      --emerald: #0F766E;
+      --emerald-soft: #CCFBF1;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --border: #D0DBE6;
+      --ink: #111827;
+      --muted: #4B5563;
+      --paper: #FBF9F1;
+      --paper-edge: #E8E2D0;
+      --cut: #DC2626;
+      --led-bg: #0B1320;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .brand h1 { font-size: 18px; letter-spacing: 0.2px; }
+    .brand small { display: block; font-size: 12px; color: #CBD5E1; }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: rgba(255,255,255,0.1);
+      color: #E2E8F0;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.2); }
+    .nav-btn.active {
+      background: var(--amber);
+      color: #fff;
+      border-color: var(--amber-bright);
+    }
+    .badge-pill {
+      background: var(--amber-soft);
+      color: #92400E;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+    }
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+    }
+    .card-navy {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--steel);
+      margin-bottom: 10px;
+    }
+    .card-navy .section-title { color: #FCD34D; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 620px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .card-navy label { color: #CBD5E1; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.15);
+    }
+    .mono { font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; }
+    .led-panel {
+      background: var(--led-bg);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .led-label { font-family: 'Consolas', monospace; font-size: 11px; color: #94A3B8; letter-spacing: 0.8px; }
+    .led-net { font-family: 'Consolas', monospace; font-size: 34px; font-weight: 700; color: #34D399; line-height: 1.1; }
+    .led-net.warn { color: #FBBF24; }
+    .led-net.err { color: #F87171; }
+    .led-sub { font-family: 'Consolas', monospace; font-size: 13px; color: #FBBF24; text-align: right; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--amber); background: var(--amber-soft); }
+    .chip.pending { background: var(--amber-soft); border-color: #F59E0B; color: #92400E; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn {
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--amber); color: #fff; }
+    .btn-primary:hover { background: #B45309; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--steel); }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border); }
+    .btn-outline:hover { background: #F1F5F9; }
+    .btn-danger { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+    .dt-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .dt-row input { font-family: 'Consolas', monospace; font-size: 12px; padding: 7px 9px; }
+
+    /* Live Fanfold Paper Preview */
+    .fanfold-wrapper {
+      background: var(--paper);
+      border: 1.5px solid var(--paper-edge);
+      border-radius: 10px 10px 0 0;
+      display: grid;
+      grid-template-columns: 20px 1fr 20px;
+      padding: 10px 4px;
+      font-family: 'Courier New', Courier, monospace;
+      color: #000;
+    }
+    .sprockets {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+    .sprocket-hole {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #E2DAC4;
+      border: 1px solid #C9BFA4;
+    }
+    .receipt-box {
+      border: 1px dashed #222;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.38;
+    }
+    .r-center { text-align: center; }
+    .r-company { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+    .r-addr { font-size: 11px; color: #333; margin-top: 2px; }
+    .r-divider { border-top: 1.5px dashed #111; margin: 7px 0; }
+    .r-flex { display: flex; justify-content: space-between; gap: 8px; }
+    .r-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    .r-table th, .r-table td { padding: 4px 4px; text-align: left; }
+    .r-table th { border-bottom: 1px dashed #444; font-size: 11px; }
+    .r-table .num { text-align: right; font-weight: 700; }
+    .r-net td { border-top: 1px dashed #222; font-size: 14px; font-weight: 700; padding-top: 6px; }
+    .r-sigs { display: flex; justify-content: space-between; margin-top: 18px; font-size: 11px; }
+    .r-sig-line { border-top: 1px solid #111; padding-top: 3px; min-width: 145px; text-align: center; }
+    .cut-line {
+      background: #FEE2E2;
+      border-top: 2px dashed var(--cut);
+      border-bottom: 1px solid var(--paper-edge);
+      color: var(--cut);
+      text-align: center;
+      font-family: 'Consolas', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+    }
+    .bottom-half-blank {
+      background: #EFECE0;
+      border: 1px solid var(--paper-edge);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      text-align: center;
+      padding: 12px;
+      font-family: 'Consolas', monospace;
+      font-size: 10.5px;
+      color: #6B7280;
+    }
+
+    /* History Table / Cards */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: #E6ECF2;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi small { display: block; font-size: 11px; font-weight: 700; color: var(--steel); }
+    .kpi strong { font-family: 'Consolas', monospace; font-size: 18px; color: var(--navy); }
+    .slip-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .slip-item.pending { border-color: #F59E0B; background: #FFFDF5; }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .status-pill.done { background: var(--emerald-soft); color: var(--emerald); }
+    .status-pill.pend { background: var(--amber-soft); color: #92400E; }
+    .company-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      display: none;
+      z-index: 99;
+    }
+
+    /* STRICT HALF-PAGE CONTINUOUS FANFOLD PRINT MODE */
+    #print-area { display: none; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        display: block !important;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: #fff;
+        color: #000;
+        font-family: 'Courier New', Courier, monospace;
+        overflow: hidden;
+        page-break-after: avoid !important;
+        break-inside: avoid !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <img src="favicon-64.png" alt="Kanta Parchi" onerror="this.style.display='none'" />
+      <div>
+        <h1>Kanta Parchi — Desktop Workstation</h1>
+        <small>Offline Multi-Company Weighbridge Slip &amp; 10"×6" Half-Page Printer</small>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" onclick="switchTab('slip', this)">New Slip</button>
+      <button class="nav-btn" onclick="switchTab('history', this)" id="nav-history-btn">History</button>
+      <button class="nav-btn" onclick="switchTab('companies', this)">Companies</button>
+      <button class="nav-btn" onclick="switchTab('print', this)">Print Calibration</button>
+    </nav>
+    <button class="badge-pill" id="topbar-size-badge" onclick="switchTab('print')">10" × 6" HALF</button>
+  </header>
+
+  <main class="container no-print">
+    <!-- TAB 1: NEW SLIP -->
+    <section id="tab-slip" class="tab-view active">
+      <div class="split-grid">
+        <div>
+          <!-- Quick Company Selector -->
+          <div class="card card-navy">
+            <div class="r-flex" style="align-items:center; margin-bottom:8px;">
+              <div class="section-title" style="margin:0;">Select Company / Firm</div>
+              <button class="btn btn-sm btn-primary" onclick="switchTab('companies')">+ Add / Manage Company</button>
+            </div>
+            <select id="active-company-select" onchange="onCompanyChange()"></select>
+            <div id="active-company-meta" style="font-size:12px; color:#CBD5E1; margin-top:8px;"></div>
+          </div>
+
+          <!-- Pending Vehicles Quick Strip -->
+          <div id="pending-strip-card" class="card" style="display:none; background:#FFFBEB; border-color:#F59E0B;">
+            <div class="section-title" style="color:#92400E;">Pending 2nd Weight Vehicles (Click to Complete)</div>
+            <div id="pending-chips" class="chips"></div>
+          </div>
+
+          <!-- Editing / Completing Notice -->
+          <div id="editing-banner" class="card" style="display:none; background:#FEF3C7; border-color:#D97706;">
+            <div class="r-flex" style="align-items:center;">
+              <strong id="editing-banner-text" style="color:#92400E;"></strong>
+              <button class="btn btn-sm btn-outline" onclick="resetForm()">Cancel Edit</button>
+            </div>
+          </div>
+
+          <!-- Digital LED Readout -->
+          <div class="led-panel">
+            <div>
+              <div class="led-label">DIGITAL WEIGHBRIDGE DISPLAY — NET WEIGHT (GROSS − TARE)</div>
+              <div class="led-net warn" id="led-net-display">--- kg</div>
+            </div>
+            <div class="led-sub">
+              <div id="led-mt-display">AWAITING WEIGHT</div>
+              <div id="led-gt-display" style="color:#CBD5E1; font-size:12px; margin-top:4px;">G: --- kg | T: --- kg</div>
+            </div>
+          </div>
+
+          <!-- Slip Entry Form -->
+          <div class="card">
+            <div class="r-flex" style="align-items:center; margin-bottom:10px;">
+              <div class="section-title" style="margin:0;">Weighbridge Slip Details</div>
+              <button class="btn btn-sm btn-outline" onclick="resetForm()">Reset Form</button>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>RST / Slip No. (Auto per Company / Editable)</label>
+                <div class="dt-row">
+                  <input id="f-rst" class="mono" oninput="state.rstManual = true; renderLivePreview()" />
+                  <button class="btn btn-sm btn-outline" type="button" onclick="resetAutoRst()" title="Reset to Auto Serial">Auto</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Charges (Rs.)</label>
+                <input id="f-charges" type="number" min="0" step="1" value="100" oninput="renderLivePreview()" />
+                <div class="chips">
+                  <button type="button" class="chip" onclick="setCharge(50)">₹50</button>
+                  <button type="button" class="chip" onclick="setCharge(100)">₹100</button>
+                  <button type="button" class="chip" onclick="setCharge(150)">₹150</button>
+                  <button type="button" class="chip" onclick="setCharge(200)">₹200</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Vehicle No. *</label>
+                <input id="f-vehicle" class="mono" placeholder="RJ-14-GA-4521" oninput="this.value=this.value.toUpperCase(); renderLivePreview()" />
+              </div>
+              <div class="field">
+                <label>Party Name</label>
+                <input id="f-party" placeholder="e.g. Shree Ram Agro Traders" oninput="renderLivePreview()" />
+              </div>
+              <div class="field full">
+                <label>Material</label>
+                <input id="f-material" placeholder="e.g. Wheat, Mustard, Sand, Grit, Iron Scrap" oninput="renderLivePreview()" />
+                <div class="chips">
+                  <button type="button" class="chip" onclick="setMat('Wheat')">Wheat</button>
+                  <button type="button" class="chip" onclick="setMat('Mustard')">Mustard</button>
+                  <button type="button" class="chip" onclick="setMat('Sand')">Sand</button>
+                  <button type="button" class="chip" onclick="setMat('Grit')">Grit</button>
+                  <button type="button" class="chip" onclick="setMat('Iron Scrap')">Iron Scrap</button>
+                  <button type="button" class="chip" onclick="setMat('Cement')">Cement</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Gross Weight (kg)</label>
+                <input id="f-gross" class="mono" type="number" min="0" placeholder="Enter Gross kg" oninput="onWeightInput('gross')" />
+                <div class="dt-row">
+                  <input id="f-gross-dt" placeholder="Gross Date & Time" oninput="renderLivePreview()" />
+                  <button type="button" class="btn btn-sm btn-outline" onclick="stampNow('gross')">Now</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Tare Weight (kg)</label>
+                <input id="f-tare" class="mono" type="number" min="0" placeholder="Enter Tare kg" oninput="onWeightInput('tare')" />
+                <div class="dt-row">
+                  <input id="f-tare-dt" placeholder="Tare Date & Time" oninput="renderLivePreview()" />
+                  <button type="button" class="btn btn-sm btn-outline" onclick="stampNow('tare')">Now</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-outline" onclick="saveSlip(true, false)">Save Pending (1st Wt)</button>
+              <button class="btn btn-navy" onclick="saveSlip(false, false)">Save Completed Slip</button>
+              <button class="btn btn-primary" style="flex:1;" onclick="saveAndPrintSmart()">Save &amp; Print Half-Page (10"×6")</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Receipt Preview Column -->
+        <div>
+          <div class="card">
+            <div class="r-flex" style="align-items:center; margin-bottom:10px;">
+              <div>
+                <div class="section-title" style="margin:0; color:var(--amber);">Live Continuous Fanfold Preview</div>
+                <small id="preview-dims-label" style="color:var(--muted); font-family:Consolas,monospace;"></small>
+              </div>
+              <button class="btn btn-sm btn-primary" onclick="printCurrentPreview()">Print Preview</button>
+            </div>
+            <div id="live-preview-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HISTORY -->
+    <section id="tab-history" class="tab-view">
+      <div class="card">
+        <div class="form-grid" style="grid-template-columns: 1.4fr 1fr 0.8fr 0.8fr auto; align-items:end;">
+          <div class="field">
+            <label>Search (Vehicle No., Party, RST No., Material)</label>
+            <input id="h-search" placeholder="Type to filter instantly..." oninput="renderHistory()" />
+          </div>
+          <div class="field">
+            <label>Filter by Company</label>
+            <select id="h-company" onchange="renderHistory()"></select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="h-status" onchange="renderHistory()">
+              <option value="ALL">All Slips</option>
+              <option value="PENDING">Pending (1st Wt)</option>
+              <option value="COMPLETED">Completed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input id="h-date" type="date" onchange="renderHistory()" />
+          </div>
+          <button class="btn btn-outline" onclick="clearHistoryFilters()">Reset</button>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi"><small>FILTERED SLIPS</small><strong id="kpi-count">0</strong></div>
+        <div class="kpi"><small>PENDING 2ND WT</small><strong id="kpi-pending">0</strong></div>
+        <div class="kpi"><small>TOTAL NET WEIGHT</small><strong id="kpi-net">0.000 MT</strong></div>
+        <div class="kpi"><small>TOTAL CHARGES</small><strong id="kpi-charges">Rs. 0</strong></div>
+      </div>
+
+      <div class="split-grid">
+        <div id="history-list"></div>
+        <div class="card">
+          <div class="r-flex" style="align-items:center; margin-bottom:10px;">
+            <div class="section-title" style="margin:0;">Selected Slip Reprint Preview</div>
+            <div class="btn-row" style="margin:0;">
+              <button class="btn btn-sm btn-outline" onclick="exportBackupJson()">Export JSON Backup</button>
+              <button class="btn btn-sm btn-outline" onclick="document.getElementById('import-file').click()">Import Backup</button>
+              <input id="import-file" type="file" accept=".json" style="display:none;" onchange="importBackupJson(event)" />
+            </div>
+          </div>
+          <div id="history-detail-preview">Select a slip to preview &amp; reprint.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: COMPANIES -->
+    <section id="tab-companies" class="tab-view">
+      <div class="card">
+        <div class="section-title" id="company-form-title">Add New Company / Firm</div>
+        <input type="hidden" id="c-edit-id" />
+        <div class="form-grid">
+          <div class="field">
+            <label>Company / Firm Name *</label>
+            <input id="c-name" placeholder="e.g. Balaji Trading Company" />
+          </div>
+          <div class="field">
+            <label>Phone Numbers (Slip Footer)</label>
+            <input id="c-phones" placeholder="+91 98290-11223 / +91 94140-55667" />
+          </div>
+          <div class="field full">
+            <label>Full Address</label>
+            <input id="c-address" placeholder="Plot No. 42, Industrial Area, NH-48 Highway Road" />
+          </div>
+          <div class="field">
+            <label>RST / Slip No. Prefix</label>
+            <input id="c-prefix" class="mono" placeholder="BTC-" oninput="this.value=this.value.toUpperCase()" />
+          </div>
+          <div class="field">
+            <label>Starting / Next Serial Number</label>
+            <input id="c-serial" class="mono" type="number" min="1" value="1001" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveCompany()">Save Company</button>
+          <button class="btn btn-outline" onclick="clearCompanyForm()">Clear</button>
+        </div>
+      </div>
+
+      <div id="companies-grid" class="company-grid"></div>
+    </section>
+
+    <!-- TAB 4: PRINT CALIBRATION -->
+    <section id="tab-print" class="tab-view">
+      <div class="split-grid">
+        <div class="card">
+          <div class="section-title">Continuous Fanfold Half-Page Paper Calibration</div>
+          <div class="form-grid">
+            <div class="field full">
+              <label>Paper Preset</label>
+              <select id="p-preset" onchange="onPresetChange()">
+                <option value="10x6">10" × 6" Half-Page — Top half of 10" × 12" (254mm × 152mm) [Default]</option>
+                <option value="11x7">11" × 7" Half-Page — Top half of 11" × 14" (279mm × 178mm)</option>
+                <option value="custom">Custom Width &amp; Height (Inches or mm)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Unit</label>
+              <select id="p-unit" onchange="onUnitChange()">
+                <option value="in">Inches (in)</option>
+                <option value="mm">Millimeters (mm)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Page Margin (Default 0.25 in)</label>
+              <select id="p-margin" onchange="savePrintSettings()">
+                <option value="0.15">0.15 in (3.8 mm)</option>
+                <option value="0.25" selected>0.25 in (6.4 mm) — Standard</option>
+                <option value="0.35">0.35 in (8.9 mm)</option>
+                <option value="0.5">0.50 in (12.7 mm)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Slip Width (<span class="unit-lbl">in</span>)</label>
+              <input id="p-width" type="number" step="0.1" value="10" onchange="savePrintSettings()" />
+            </div>
+            <div class="field">
+              <label>Slip Half-Height (<span class="unit-lbl">in</span>)</label>
+              <input id="p-height" type="number" step="0.1" value="6" onchange="savePrintSettings()" />
+            </div>
+            <div class="field">
+              <label>Print Font Size (pt)</label>
+              <input id="p-fontsize" type="number" min="9" max="14" value="11" onchange="savePrintSettings()" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="savePrintSettings(true)">Apply Calibration</button>
+            <button class="btn btn-navy" onclick="printCalibrationTest()">Print Half-Page Test Slip</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Active @page Print CSS &amp; Sheet Cut Zone</div>
+          <div class="led-panel" style="display:block;">
+            <div class="led-label">ENFORCED @PAGE CSS RULE</div>
+            <div id="css-rule-display" style="font-family:Consolas,monospace; font-size:15px; color:#34D399; margin-top:6px;">
+              @page { size: 10in 6in; margin: 0.25in; }
+            </div>
+            <div id="mm-rule-display" style="font-family:Consolas,monospace; font-size:12px; color:#FBBF24; margin-top:6px;">
+              Top Half: 254mm × 152mm | Full Sheet: 10" × 12" Continuous Fanfold
+            </div>
+          </div>
+          <p style="font-size:13px; color:var(--muted); line-height:1.5;">
+            When printing from Windows Chrome/Edge on your continuous dot-matrix or laser printer, select <strong>Scale: 100% (Default)</strong> and <strong>Margins: None / Default</strong>. The strict <code>@page</code> rule constrains output strictly inside the top half so the paper tears cleanly at the 6-inch perforation mark.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dedicated Half-Page Print Container -->
+  <div id="print-area"></div>
+  <div id="toast" class="toast no-print"></div>
+
+  <script>
+    const STORAGE_COMPANIES = 'kanta_parchi_companies_v1';
+    const STORAGE_SLIPS = 'kanta_parchi_slips_v1';
+    const STORAGE_PRINT = 'kanta_parchi_print_v1';
+
+    const state = {
+      companies: [],
+      slips: [],
+      printCfg: { preset: '10x6', unit: 'in', widthIn: 10, heightIn: 6, marginIn: 0.25, fontSizePt: 11, selectedCompanyId: null },
+      editingSlipId: null,
+      rstManual: false,
+      selectedHistorySlipId: null
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function fmtNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2,'0');
+      let h = d.getHours();
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()} ${pad(h)}:${pad(d.getMinutes())} ${ap}`;
+    }
+
+    function todayIso() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2,'0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+
+    function fmtKg(val) {
+      if (val === null || val === undefined || val === '') return 'PENDING';
+      return Number(val).toLocaleString('en-IN') + ' kg';
+    }
+
+    function fmtPlain(val) {
+      if (val === null || val === undefined || val === '') return '---';
+      return Number(val).toLocaleString('en-IN');
+    }
+
+    function fmtMt(val) {
+      if (val === null || val === undefined || val === '') return '';
+      return (Number(val) / 1000).toFixed(3) + ' MT';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function loadData() {
+      try { state.companies = JSON.parse(localStorage.getItem(STORAGE_COMPANIES) || '[]'); } catch { state.companies = []; }
+      try { state.slips = JSON.parse(localStorage.getItem(STORAGE_SLIPS) || '[]'); } catch { state.slips = []; }
+      try {
+        const savedCfg = JSON.parse(localStorage.getItem(STORAGE_PRINT) || 'null');
+        if (savedCfg) Object.assign(state.printCfg, savedCfg);
+      } catch {}
+
+      if (!state.companies.length) {
+        const defId = Date.now();
+        state.companies.push({
+          id: defId,
+          name: 'Balaji Trading Company',
+          address: 'Plot No. 42, Industrial Area, NH-48 Highway Road',
+          phones: '+91 98290-11223 / +91 94140-55667',
+          prefix: 'BTC-',
+          startSerial: 1001,
+          nextSerial: 1001
+        });
+        state.printCfg.selectedCompanyId = defId;
+        persist();
+      }
+      if (!state.companies.some(c => c.id === state.printCfg.selectedCompanyId)) {
+        state.printCfg.selectedCompanyId = state.companies[0].id;
+      }
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_COMPANIES, JSON.stringify(state.companies));
+      localStorage.setItem(STORAGE_SLIPS, JSON.stringify(state.slips));
+      localStorage.setItem(STORAGE_PRINT, JSON.stringify(state.printCfg));
+    }
+
+    function activeCompany() {
+      return state.companies.find(c => c.id === state.printCfg.selectedCompanyId) || state.companies[0];
+    }
+
+    function formatNextRst(c) {
+      if (!c) return '1001';
+      return `${(c.prefix || '').trim()}${c.nextSerial}`;
+    }
+
+    function getActiveDimsIn() {
+      if (state.printCfg.preset === '10x6') return { w: 10, h: 6 };
+      if (state.printCfg.preset === '11x7') return { w: 11, h: 7 };
+      return { w: Number(state.printCfg.widthIn) || 10, h: Number(state.printCfg.heightIn) || 6 };
+    }
+
+    function applyDynamicPageCss() {
+      const { w, h } = getActiveDimsIn();
+      const m = Number(state.printCfg.marginIn) || 0.25;
+      const wMm = Math.round(w * 25.4);
+      const hMm = Math.round(h * 25.4);
+      const rule = state.printCfg.unit === 'mm' && state.printCfg.preset === 'custom'
+        ? `@page { size: ${(w*25.4).toFixed(1)}mm ${(h*25.4).toFixed(1)}mm; margin: ${(m*25.4).toFixed(1)}mm; }`
+        : `@page { size: ${w}in ${h}in; margin: ${m}in; }`;
+
+      document.getElementById('dynamic-page-style').textContent = rule;
+      document.getElementById('css-rule-display').textContent = rule;
+      document.getElementById('mm-rule-display').textContent =
+        `Top Half: ${wMm}mm × ${hMm}mm | Full Sheet: ${w}" × ${(h*2).toFixed(1).replace(/\.0$/,'')}" Continuous Fanfold`;
+      document.getElementById('topbar-size-badge').textContent = `${w}" × ${h}" HALF`;
+      document.getElementById('preview-dims-label').textContent =
+        `Top Half • ${w}" × ${h}" (${wMm}mm × ${hMm}mm) • Margin ${m}"`;
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) {
+        btnEl.classList.add('active');
+      } else {
+        const idx = { slip: 0, history: 1, companies: 2, print: 3 }[tabName];
+        document.querySelectorAll('.nav-btn')[idx]?.classList.add('active');
+      }
+      if (tabName === 'history') renderHistory();
+      if (tabName === 'companies') renderCompanies();
+      if (tabName === 'print') syncPrintControls();
+    }
+
+    function populateCompanyDropdowns() {
+      const sel = document.getElementById('active-company-select');
+      const hSel = document.getElementById('h-company');
+      const prevH = hSel.value;
+
+      sel.innerHTML = state.companies.map(c =>
+        `<option value="${c.id}" ${c.id === state.printCfg.selectedCompanyId ? 'selected' : ''}>${esc(c.name)} (Next: ${esc(formatNextRst(c))})</option>`
+      ).join('');
+
+      hSel.innerHTML = `<option value="">All Companies</option>` + state.companies.map(c =>
+        `<option value="${c.id}" ${String(c.id) === prevH ? 'selected' : ''}>${esc(c.name)}</option>`
+      ).join('');
+
+      const c = activeCompany();
+      if (c) {
+        document.getElementById('active-company-meta').textContent =
+          `${c.address || 'No address'}  •  Ph: ${c.phones || 'N/A'}  •  Next RST: ${formatNextRst(c)}`;
+        if (!state.editingSlipId && !state.rstManual) {
+          document.getElementById('f-rst').value = formatNextRst(c);
+        }
+      }
+    }
+
+    function onCompanyChange() {
+      state.printCfg.selectedCompanyId = Number(document.getElementById('active-company-select').value);
+      if (!state.editingSlipId) state.rstManual = false;
+      persist();
+      populateCompanyDropdowns();
+      renderLivePreview();
+    }
+
+    function resetAutoRst() {
+      state.rstManual = false;
+      document.getElementById('f-rst').value = formatNextRst(activeCompany());
+      renderLivePreview();
+    }
+
+    function setCharge(v) { document.getElementById('f-charges').value = v; renderLivePreview(); }
+    function setMat(v) { document.getElementById('f-material').value = v; renderLivePreview(); }
+
+    function onWeightInput(kind) {
+      const wEl = document.getElementById('f-' + kind);
+      const dtEl = document.getElementById('f-' + kind + '-dt');
+      if (wEl.value.trim() !== '' && dtEl.value.trim() === '') {
+        dtEl.value = fmtNow();
+      } else if (wEl.value.trim() === '') {
+        dtEl.value = '';
+      }
+      renderLivePreview();
+    }
+
+    function stampNow(kind) {
+      document.getElementById('f-' + kind + '-dt').value = fmtNow();
+      renderLivePreview();
+    }
+
+    function collectFormSlip() {
+      const c = activeCompany();
+      const gRaw = document.getElementById('f-gross').value.trim();
+      const tRaw = document.getElementById('f-tare').value.trim();
+      const gross = gRaw !== '' ? Number(gRaw) : null;
+      const tare = tRaw !== '' ? Number(tRaw) : null;
+      const net = (gross !== null && tare !== null) ? (gross - tare) : null;
+      const status = (gross !== null && tare !== null) ? 'COMPLETED' : 'PENDING';
+      return {
+        id: state.editingSlipId || Date.now(),
+        companyId: c?.id || 0,
+        companyName: c?.name || 'Company Name',
+        companyAddress: c?.address || '',
+        companyPhones: c?.phones || '',
+        rstNo: document.getElementById('f-rst').value.trim() || formatNextRst(c),
+        partyName: document.getElementById('f-party').value.trim(),
+        vehicleNo: document.getElementById('f-vehicle').value.trim().toUpperCase(),
+        material: document.getElementById('f-material').value.trim(),
+        grossWeightKg: gross,
+        tareWeightKg: tare,
+        netWeightKg: net,
+        grossDateTime: document.getElementById('f-gross-dt').value.trim(),
+        tareDateTime: document.getElementById('f-tare-dt').value.trim(),
+        chargesRs: Number(document.getElementById('f-charges').value) || 0,
+        status,
+        slipDateIso: todayIso(),
+        updatedAt: Date.now()
+      };
+    }
+
+    function buildSlipMarkup(slip, forPrint = false) {
+      const { w, h } = getActiveDimsIn();
+      const m = Number(state.printCfg.marginIn) || 0.25;
+      const fs = Number(state.printCfg.fontSizePt) || 11;
+      const usableH = Math.max(2.5, h - m * 2).toFixed(2);
+      const statusTag = slip.status === 'PENDING' ? ' [PENDING 1ST WT]' : '';
+      const receiptInner = `
+        <div class="receipt-box" style="${forPrint ? `font-size:${fs}pt; height:${usableH}in; max-height:${usableH}in; display:flex; flex-direction:column; justify-content:space-between;` : ''}">
+          <div>
+            <div class="r-center">
+              <div class="r-company" style="${forPrint ? `font-size:${fs+4}pt;` : ''}">${esc(slip.companyName)}</div>
+              <div class="r-addr">${esc(slip.companyAddress)}</div>
+            </div>
+            <div class="r-divider"></div>
+            <div class="r-flex" style="font-weight:700;">
+              <span>WEIGHBRIDGE SLIP (KANTA PARCHI)${statusTag}</span>
+              <span>RST NO: ${esc(slip.rstNo)}</span>
+            </div>
+            <div class="r-divider"></div>
+            <div class="r-flex">
+              <span><strong>VEHICLE :</strong> ${esc(slip.vehicleNo || '---')}</span>
+              <span><strong>PARTY   :</strong> ${esc(slip.partyName || '---')}</span>
+            </div>
+            <div class="r-flex" style="margin-top:3px;">
+              <span><strong>MATERIAL:</strong> ${esc(slip.material || '---')}</span>
+              <span><strong>CHARGES :</strong> Rs. ${esc(slip.chargesRs)}</span>
+            </div>
+            <div class="r-divider"></div>
+            <table class="r-table">
+              <thead>
+                <tr>
+                  <th style="width:26%;">PARTICULARS</th>
+                  <th style="width:28%; text-align:right;">WEIGHT (KG)</th>
+                  <th style="width:46%; padding-left:16px;">DATE &amp; TIME</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GROSS WEIGHT</td>
+                  <td class="num">${esc(fmtKg(slip.grossWeightKg))}</td>
+                  <td style="padding-left:16px;">${esc(slip.grossDateTime || '---')}</td>
+                </tr>
+                <tr>
+                  <td>TARE WEIGHT</td>
+                  <td class="num">${esc(fmtKg(slip.tareWeightKg))}</td>
+                  <td style="padding-left:16px;">${esc(slip.tareDateTime || '---')}</td>
+                </tr>
+                <tr class="r-net">
+                  <td>NET WEIGHT</td>
+                  <td class="num">${esc(fmtKg(slip.netWeightKg))}</td>
+                  <td style="padding-left:16px; font-size:${forPrint ? fs : 12}pt;">${esc(fmtMt(slip.netWeightKg))}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="r-divider"></div>
+            <div class="r-sigs">
+              <div class="r-sig-line">Driver / Party Sign</div>
+              <div class="r-sig-line">Weighbridge Operator</div>
+            </div>
+            <div class="r-center" style="font-size:10.5px; margin-top:8px; border-top:1px dashed #666; padding-top:4px;">
+              Ph: ${esc(slip.companyPhones || 'N/A')} | Format: ${w}"×${h}" (${Math.round(w*25.4)}×${Math.round(h*25.4)}mm) | Verify weight before leaving
+            </div>
+          </div>
+        </div>`;
+
+      if (forPrint) return receiptInner;
+
+      const holes = '<div class="sprocket-hole"></div>'.repeat(8);
+      return `
+        <div class="fanfold-wrapper">
+          <div class="sprockets">${holes}</div>
+          ${receiptInner}
+          <div class="sprockets">${holes}</div>
+        </div>
+        <div class="cut-line">✂ ${w}" × ${h}" HALF-PAGE PERFORATION / TEAR LINE (${Math.round(w*25.4)}mm × ${Math.round(h*25.4)}mm • MARGIN ${m}")</div>
+        <div class="bottom-half-blank">BOTTOM HALF OF ${w}" × ${(h*2).toFixed(1).replace(/\.0$/,'')}" SHEET — STRICTLY BLANK (NO OVERFLOW)</div>`;
+    }
+
+    function renderLivePreview() {
+      const slip = collectFormSlip();
+      const ledEl = document.getElementById('led-net-display');
+      const mtEl = document.getElementById('led-mt-display');
+      const gtEl = document.getElementById('led-gt-display');
+
+      if (slip.netWeightKg !== null) {
+        if (slip.netWeightKg < 0) {
+          ledEl.textContent = fmtPlain(slip.netWeightKg) + ' kg';
+          ledEl.className = 'led-net err';
+          mtEl.textContent = 'ERROR: TARE > GROSS';
+        } else {
+          ledEl.textContent = fmtPlain(slip.netWeightKg) + ' kg';
+          ledEl.className = 'led-net';
+          mtEl.textContent = fmtMt(slip.netWeightKg);
+        }
+      } else {
+        ledEl.textContent = '--- kg';
+        ledEl.className = 'led-net warn';
+        mtEl.textContent = (slip.grossWeightKg !== null || slip.tareWeightKg !== null) ? '1ST WEIGHT READY (PENDING)' : 'AWAITING WEIGHT';
+      }
+      gtEl.textContent = `G: ${fmtPlain(slip.grossWeightKg)} kg  |  T: ${fmtPlain(slip.tareWeightKg)} kg`;
+      document.getElementById('live-preview-container').innerHTML = buildSlipMarkup(slip, false);
+    }
+
+    function renderPendingStrip() {
+      const pendings = state.slips.filter(s => s.status === 'PENDING');
+      const navBtn = document.getElementById('nav-history-btn');
+      navBtn.textContent = pendings.length ? `History (${pendings.length} Pending)` : 'History';
+
+      const card = document.getElementById('pending-strip-card');
+      const wrap = document.getElementById('pending-chips');
+      if (!pendings.length || state.editingSlipId) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      wrap.innerHTML = pendings.slice(0, 10).map(s => {
+        const w = s.grossWeightKg !== null ? `G: ${fmtPlain(s.grossWeightKg)} kg` : `T: ${fmtPlain(s.tareWeightKg)} kg`;
+        return `<button class="chip pending" onclick="loadSlipForEdit(${s.id})">${esc(s.vehicleNo)} • ${esc(s.rstNo)} (${w})</button>`;
+      }).join('');
+    }
+
+    function saveAndPrintSmart() {
+      const s = collectFormSlip();
+      const asPending = (s.grossWeightKg === null || s.tareWeightKg === null);
+      saveSlip(asPending, true);
+    }
+
+    function saveSlip(asPending, printAfter) {
+      const slip = collectFormSlip();
+      if (!slip.vehicleNo) return showToast('Please enter Vehicle No.');
+      if (!slip.rstNo) return showToast('RST / Slip No. cannot be empty.');
+      if (asPending) {
+        if (slip.grossWeightKg === null && slip.tareWeightKg === null) {
+          return showToast('Enter Gross or Tare weight to save Pending.');
+        }
+        slip.status = 'PENDING';
+      } else {
+        if (slip.grossWeightKg === null || slip.tareWeightKg === null) {
+          return showToast('Enter both Gross & Tare weights, or click Save Pending.');
+        }
+        if (slip.grossWeightKg < slip.tareWeightKg) {
+          return showToast('Gross weight cannot be less than Tare weight.');
+        }
+        slip.status = 'COMPLETED';
+      }
+
+      if (slip.grossWeightKg !== null && !slip.grossDateTime) slip.grossDateTime = fmtNow();
+      if (slip.tareWeightKg !== null && !slip.tareDateTime) slip.tareDateTime = fmtNow();
+
+      const c = activeCompany();
+      if (state.editingSlipId) {
+        const idx = state.slips.findIndex(x => x.id === state.editingSlipId);
+        if (idx >= 0) {
+          slip.slipDateIso = state.slips[idx].slipDateIso || todayIso();
+          state.slips[idx] = slip;
+        }
+      } else {
+        state.slips.unshift(slip);
+        if (c) {
+          if (!state.rstManual) {
+            c.nextSerial += 1;
+          } else {
+            const numPart = parseInt(slip.rstNo.replace(c.prefix || '', '').trim(), 10);
+            if (!isNaN(numPart) && numPart >= c.nextSerial) c.nextSerial = numPart + 1;
+          }
+        }
+      }
+
+      persist();
+      resetForm();
+      populateCompanyDropdowns();
+      renderPendingStrip();
+      showToast(slip.status === 'PENDING' ? `Saved Pending 1st Weight (${slip.vehicleNo})` : `Saved Slip ${slip.rstNo}`);
+      if (printAfter) printSlipObject(slip);
+    }
+
+    function resetForm() {
+      state.editingSlipId = null;
+      state.rstManual = false;
+      document.getElementById('editing-banner').style.display = 'none';
+      document.getElementById('f-rst').value = formatNextRst(activeCompany());
+      document.getElementById('f-vehicle').value = '';
+      document.getElementById('f-party').value = '';
+      document.getElementById('f-material').value = '';
+      document.getElementById('f-gross').value = '';
+      document.getElementById('f-tare').value = '';
+      document.getElementById('f-gross-dt').value = '';
+      document.getElementById('f-tare-dt').value = '';
+      renderLivePreview();
+      renderPendingStrip();
+    }
+
+    function loadSlipForEdit(id) {
+      const s = state.slips.find(x => x.id === id);
+      if (!s) return;
+      state.editingSlipId = s.id;
+      state.rstManual = true;
+      if (state.companies.some(c => c.id === s.companyId)) {
+        state.printCfg.selectedCompanyId = s.companyId;
+        populateCompanyDropdowns();
+      }
+      document.getElementById('f-rst').value = s.rstNo;
+      document.getElementById('f-vehicle').value = s.vehicleNo;
+      document.getElementById('f-party').value = s.partyName;
+      document.getElementById('f-material').value = s.material;
+      document.getElementById('f-gross').value = s.grossWeightKg ?? '';
+      document.getElementById('f-tare').value = s.tareWeightKg ?? '';
+      document.getElementById('f-gross-dt').value = s.grossDateTime || '';
+      document.getElementById('f-tare-dt').value = s.tareDateTime || '';
+      document.getElementById('f-charges').value = s.chargesRs ?? 100;
+
+      document.getElementById('editing-banner').style.display = 'block';
+      document.getElementById('editing-banner-text').textContent =
+        s.status === 'PENDING' ? `Completing 2nd Weight for ${s.vehicleNo} (RST ${s.rstNo})` : `Editing Slip ${s.rstNo}`;
+      switchTab('slip');
+      renderLivePreview();
+      renderPendingStrip();
+    }
+
+    function printCurrentPreview() {
+      printSlipObject(collectFormSlip());
+    }
+
+    function printSlipObject(slip) {
+      applyDynamicPageCss();
+      document.getElementById('print-area').innerHTML = buildSlipMarkup(slip, true);
+      window.print();
+    }
+
+    function printCalibrationTest() {
+      const c = activeCompany();
+      const now = fmtNow();
+      printSlipObject({
+        companyName: c?.name || 'Balaji Trading Company',
+        companyAddress: c?.address || 'Plot No. 42, Industrial Area',
+        companyPhones: c?.phones || '+91 98290-11223',
+        rstNo: `${c?.prefix || 'TEST-'}CAL-01`,
+        vehicleNo: 'RJ-14-GA-0001',
+        partyName: 'Half-Page Calibration Test',
+        material: 'Alignment Check',
+        grossWeightKg: 28540,
+        tareWeightKg: 10220,
+        netWeightKg: 18320,
+        grossDateTime: now,
+        tareDateTime: now,
+        chargesRs: 100,
+        status: 'COMPLETED'
+      });
+    }
+
+    // HISTORY
+    function clearHistoryFilters() {
+      document.getElementById('h-search').value = '';
+      document.getElementById('h-company').value = '';
+      document.getElementById('h-status').value = 'ALL';
+      document.getElementById('h-date').value = '';
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const q = document.getElementById('h-search').value.trim().toLowerCase();
+      const cid = document.getElementById('h-company').value;
+      const st = document.getElementById('h-status').value;
+      const dt = document.getElementById('h-date').value;
+
+      const filtered = state.slips.filter(s => {
+        if (cid && String(s.companyId) !== cid) return false;
+        if (st !== 'ALL' && s.status !== st) return false;
+        if (dt && s.slipDateIso !== dt) return false;
+        if (q) {
+          const hay = `${s.vehicleNo} ${s.partyName} ${s.rstNo} ${s.material} ${s.companyName}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('kpi-count').textContent = filtered.length;
+      document.getElementById('kpi-pending').textContent = filtered.filter(s => s.status === 'PENDING').length;
+      const netSum = filtered.reduce((a, b) => a + (Number(b.netWeightKg) || 0), 0);
+      const chgSum = filtered.reduce((a, b) => a + (Number(b.chargesRs) || 0), 0);
+      document.getElementById('kpi-net').textContent = (netSum / 1000).toFixed(3) + ' MT';
+      document.getElementById('kpi-charges').textContent = 'Rs. ' + chgSum.toLocaleString('en-IN');
+
+      const listEl = document.getElementById('history-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card"><p style="color:var(--muted);">No matching weight slips found.</p></div>`;
+        document.getElementById('history-detail-preview').innerHTML = '<p style="color:var(--muted);">No slip selected.</p>';
+        return;
+      }
+
+      if (!filtered.some(s => s.id === state.selectedHistorySlipId)) {
+        state.selectedHistorySlipId = filtered[0].id;
+      }
+
+      listEl.innerHTML = filtered.map(s => `
+        <div class="slip-item ${s.status === 'PENDING' ? 'pending' : ''}" onclick="selectHistorySlip(${s.id})" style="${s.id === state.selectedHistorySlipId ? 'box-shadow:0 0 0 2px var(--amber);' : ''} cursor:pointer;">
+          <div class="r-flex" style="align-items:center; margin-bottom:6px;">
+            <div>
+              <span class="mono" style="background:#E6ECF2; padding:3px 8px; border-radius:6px; font-size:12px;">${esc(s.rstNo)}</span>
+              <span style="font-size:12px; color:var(--muted); margin-left:6px;">${esc(s.companyName)}</span>
+            </div>
+            <span class="status-pill ${s.status === 'PENDING' ? 'pend' : 'done'}">${s.status === 'PENDING' ? 'PENDING 2ND WT' : 'COMPLETED'}</span>
+          </div>
+          <div class="r-flex" style="align-items:center;">
+            <div>
+              <div class="mono" style="font-size:16px;">${esc(s.vehicleNo)}</div>
+              <div style="font-size:12px; color:var(--muted);">${esc(s.partyName || '---')} • ${esc(s.material || '---')}</div>
+            </div>
+            <div class="mono" style="color:var(--emerald); font-size:15px;">Net: ${esc(fmtKg(s.netWeightKg))}</div>
+          </div>
+          <div class="btn-row" style="margin-top:10px;" onclick="event.stopPropagation()">
+            ${s.status === 'PENDING' ? `<button class="btn btn-sm btn-primary" onclick="loadSlipForEdit(${s.id})">Complete 2nd Weight</button>` : ''}
+            <button class="btn btn-sm btn-navy" onclick="reprintById(${s.id})">Half-Page Reprint</button>
+            <button class="btn btn-sm btn-outline" onclick="loadSlipForEdit(${s.id})">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteSlip(${s.id})">Delete</button>
+          </div>
+        </div>`).join('');
+
+      const sel = filtered.find(s => s.id === state.selectedHistorySlipId);
+      if (sel) {
+        document.getElementById('history-detail-preview').innerHTML =
+          buildSlipMarkup(sel, false) +
+          `<div class="btn-row"><button class="btn btn-primary" style="width:100%;" onclick="reprintById(${sel.id})">One-Click Half-Page Reprint (${esc(sel.rstNo)})</button></div>`;
+      }
+    }
+
+    function selectHistorySlip(id) { state.selectedHistorySlipId = id; renderHistory(); }
+    function reprintById(id) {
+      const s = state.slips.find(x => x.id === id);
+      if (s) printSlipObject(s);
+    }
+    function deleteSlip(id) {
+      if (!confirm('Delete this weight slip permanently?')) return;
+      state.slips = state.slips.filter(s => s.id !== id);
+      persist();
+      renderPendingStrip();
+      renderHistory();
+      showToast('Slip deleted');
+    }
+
+    // COMPANIES
+    function renderCompanies() {
+      const grid = document.getElementById('companies-grid');
+      grid.innerHTML = state.companies.map(c => {
+        const count = state.slips.filter(s => s.companyId === c.id).length;
+        const active = c.id === state.printCfg.selectedCompanyId;
+        return `
+          <div class="card" style="${active ? 'border:2px solid var(--amber);' : ''}">
+            <div class="r-flex" style="align-items:center; margin-bottom:6px;">
+              <strong>${esc(c.name)}</strong>
+              ${active ? '<span class="status-pill pend">ACTIVE</span>' : ''}
+            </div>
+            <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">${esc(c.address || 'No address')}</div>
+            <div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Ph: ${esc(c.phones || 'N/A')}</div>
+            <div class="mono" style="font-size:12px; background:#F1F5F9; padding:8px; border-radius:8px; margin-bottom:10px;">
+              Prefix: ${esc(c.prefix || '(None)')} | Next RST: ${esc(formatNextRst(c))} | Slips: ${count}
+            </div>
+            <div class="btn-row" style="margin:0;">
+              <button class="btn btn-sm btn-primary" onclick="useCompany(${c.id})">Select Firm</button>
+              <button class="btn btn-sm btn-outline" onclick="editCompany(${c.id})">Edit</button>
+              ${state.companies.length > 1 ? `<button class="btn btn-sm btn-danger" onclick="deleteCompany(${c.id})">Delete</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function saveCompany() {
+      const editId = Number(document.getElementById('c-edit-id').value) || null;
+      const name = document.getElementById('c-name').value.trim();
+      if (!name) return showToast('Company name is required.');
+      const address = document.getElementById('c-address').value.trim();
+      const phones = document.getElementById('c-phones').value.trim();
+      const prefix = document.getElementById('c-prefix').value.trim().toUpperCase();
+      const serial = Math.max(1, parseInt(document.getElementById('c-serial').value, 10) || 1001);
+
+      if (editId) {
+        const c = state.companies.find(x => x.id === editId);
+        if (c) {
+          c.name = name; c.address = address; c.phones = phones; c.prefix = prefix; c.nextSerial = serial;
+        }
+        showToast('Company updated');
+      } else {
+        const newId = Date.now();
+        state.companies.push({ id: newId, name, address, phones, prefix, startSerial: serial, nextSerial: serial });
+        state.printCfg.selectedCompanyId = newId;
+        showToast('Company added');
+      }
+      persist();
+      clearCompanyForm();
+      populateCompanyDropdowns();
+      renderCompanies();
+      renderLivePreview();
+    }
+
+    function editCompany(id) {
+      const c = state.companies.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('company-form-title').textContent = 'Edit Company Details';
+      document.getElementById('c-edit-id').value = c.id;
+      document.getElementById('c-name').value = c.name;
+      document.getElementById('c-address').value = c.address;
+      document.getElementById('c-phones').value = c.phones;
+      document.getElementById('c-prefix').value = c.prefix;
+      document.getElementById('c-serial').value = c.nextSerial;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearCompanyForm() {
+      document.getElementById('company-form-title').textContent = 'Add New Company / Firm';
+      document.getElementById('c-edit-id').value = '';
+      document.getElementById('c-name').value = '';
+      document.getElementById('c-address').value = '';
+      document.getElementById('c-phones').value = '';
+      document.getElementById('c-prefix').value = '';
+      document.getElementById('c-serial').value = '1001';
+    }
+
+    function useCompany(id) {
+      state.printCfg.selectedCompanyId = id;
+      state.rstManual = false;
+      persist();
+      populateCompanyDropdowns();
+      renderLivePreview();
+      switchTab('slip');
+    }
+
+    function deleteCompany(id) {
+      if (state.companies.length <= 1) return showToast('At least one company is required.');
+      if (!confirm('Remove this company? Saved history slips will remain intact.')) return;
+      state.companies = state.companies.filter(c => c.id !== id);
+      if (state.printCfg.selectedCompanyId === id) state.printCfg.selectedCompanyId = state.companies[0].id;
+      persist();
+      populateCompanyDropdowns();
+      renderCompanies();
+      renderLivePreview();
+    }
+
+    // PRINT CALIBRATION
+    function syncPrintControls() {
+      document.getElementById('p-preset').value = state.printCfg.preset;
+      document.getElementById('p-unit').value = state.printCfg.unit;
+      document.getElementById('p-margin').value = String(state.printCfg.marginIn);
+      document.getElementById('p-fontsize').value = state.printCfg.fontSizePt;
+      const { w, h } = getActiveDimsIn();
+      const mult = state.printCfg.unit === 'mm' ? 25.4 : 1;
+      document.getElementById('p-width').value = (w * mult).toFixed(state.printCfg.unit === 'mm' ? 0 : 2).replace(/\.00$/, '');
+      document.getElementById('p-height').value = (h * mult).toFixed(state.printCfg.unit === 'mm' ? 0 : 2).replace(/\.00$/, '');
+      document.querySelectorAll('.unit-lbl').forEach(el => el.textContent = state.printCfg.unit);
+      const isCustom = state.printCfg.preset === 'custom';
+      document.getElementById('p-width').disabled = !isCustom;
+      document.getElementById('p-height').disabled = !isCustom;
+      applyDynamicPageCss();
+    }
+
+    function onPresetChange() {
+      state.printCfg.preset = document.getElementById('p-preset').value;
+      if (state.printCfg.preset === '10x6') { state.printCfg.widthIn = 10; state.printCfg.heightIn = 6; }
+      if (state.printCfg.preset === '11x7') { state.printCfg.widthIn = 11; state.printCfg.heightIn = 7; }
+      persist();
+      syncPrintControls();
+      renderLivePreview();
+    }
+
+    function onUnitChange() {
+      state.printCfg.unit = document.getElementById('p-unit').value;
+      persist();
+      syncPrintControls();
+    }
+
+    function savePrintSettings(toast = false) {
+      state.printCfg.preset = document.getElementById('p-preset').value;
+      state.printCfg.unit = document.getElementById('p-unit').value;
+      state.printCfg.marginIn = Number(document.getElementById('p-margin').value) || 0.25;
+      state.printCfg.fontSizePt = Number(document.getElementById('p-fontsize').value) || 11;
+      if (state.printCfg.preset === 'custom') {
+        const rawW = Number(document.getElementById('p-width').value) || 10;
+        const rawH = Number(document.getElementById('p-height').value) || 6;
+        state.printCfg.widthIn = state.printCfg.unit === 'mm' ? Number((rawW / 25.4).toFixed(2)) : rawW;
+        state.printCfg.heightIn = state.printCfg.unit === 'mm' ? Number((rawH / 25.4).toFixed(2)) : rawH;
+      }
+      persist();
+      syncPrintControls();
+      renderLivePreview();
+      if (toast) showToast('Half-page print calibration saved');
+    }
+
+    // BACKUP / RESTORE
+    function exportBackupJson() {
+      const payload = JSON.stringify({ companies: state.companies, slips: state.slips, printCfg: state.printCfg }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `KantaParchi-Backup-${todayIso()}.json`;
+      a.click();
+    }
+
+    function importBackupJson(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.companies) && data.companies.length) state.companies = data.companies;
+          if (Array.isArray(data.slips)) state.slips = data.slips;
+          if (data.printCfg) Object.assign(state.printCfg, data.printCfg);
+          persist();
+          populateCompanyDropdowns();
+          renderPendingStrip();
+          renderHistory();
+          renderLivePreview();
+          showToast('Backup restored successfully');
+        } catch {
+          showToast('Invalid backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // INIT
+    loadData();
+    populateCompanyDropdowns();
+    syncPrintControls();
+    renderPendingStrip();
+    renderLivePreview();
+  </script>
+</body>
+</html>

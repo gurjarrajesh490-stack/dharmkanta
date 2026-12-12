@@ -1,4 +1,4 @@
-name: Build Kanta Parchi Android App (APK & AAB)
+name: Build & Release Kanta Parchi (APK, AAB & Desktop)
 
 on:
   push:
@@ -7,9 +7,12 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
-    name: Build APK & AAB
+    name: Build Release APK, AAB & Desktop App
     runs-on: ubuntu-latest
 
     steps:
@@ -32,7 +35,6 @@ jobs:
             echo "sdkmanager not found under $SDK_ROOT"
             exit 1
           fi
-          echo "Using sdkmanager: $SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "build-tools;36.0.0" "platforms;android-36"
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-36.1" || true
@@ -64,9 +66,6 @@ jobs:
       - name: Run Unit Tests
         run: gradle :app:testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon
 
-      - name: Build Debug APK & Debug AAB
-        run: gradle :app:assembleDebug :app:bundleDebug --no-daemon
-
       - name: Prepare Release Keystore (from Secrets or CI fallback)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -91,30 +90,48 @@ jobs:
       - name: Build Release APK & Release AAB
         run: gradle :app:assembleRelease :app:bundleRelease --no-daemon
 
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: KantaParchi-Debug-APK
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+      - name: Package Downloads (Release APK, Release AAB & Desktop App ZIP)
+        run: |
+          mkdir -p release-downloads
+          cp app/build/outputs/apk/release/*.apk release-downloads/KantaParchi-Release.apk
+          cp app/build/outputs/bundle/release/*.aab release-downloads/KantaParchi-Release.aab
+          (cd desktop && zip -r ../release-downloads/KantaParchi-Desktop-App.zip .)
+          ls -lh release-downloads/
 
-      - name: Upload Debug AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: KantaParchi-Debug-AAB
-          path: app/build/outputs/bundle/debug/*.aab
-          if-no-files-found: error
-
-      - name: Upload Release APK
+      - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: KantaParchi-Release-APK
-          path: app/build/outputs/apk/release/*.apk
+          path: release-downloads/KantaParchi-Release.apk
           if-no-files-found: error
 
-      - name: Upload Release AAB
+      - name: Upload Release AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: KantaParchi-Release-AAB
-          path: app/build/outputs/bundle/release/*.aab
+          path: release-downloads/KantaParchi-Release.aab
           if-no-files-found: error
+
+      - name: Upload Desktop App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KantaParchi-Desktop-App
+          path: release-downloads/KantaParchi-Desktop-App.zip
+          if-no-files-found: error
+
+      - name: Publish Direct Downloads to GitHub Releases
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Kanta Parchi v1.0.${{ github.run_number }} (APK + AAB + Desktop)
+          make_latest: true
+          body: |
+            ### Direct App Downloads — Kanta Parchi
+            - **Android Release APK (`KantaParchi-Release.apk`)**: Install directly on Android phones, tablets, and ChromeOS.
+            - **Google Play Bundle (`KantaParchi-Release.aab`)**: Upload directly to Google Play Console.
+            - **Desktop App (`KantaParchi-Desktop-App.zip`)**: Extract and double-click `Launch-KantaParchi-Windows.bat` (or `Create-Desktop-Shortcut.vbs` for a Desktop icon) for offline Windows/Mac/Linux weighbridge printing with exact `10" × 6"` half-page calibration.
+          files: |
+            release-downloads/KantaParchi-Release.apk
+            release-downloads/KantaParchi-Release.aab
+            release-downloads/KantaParchi-Desktop-App.zip
