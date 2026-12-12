@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kanta_slate_navy">#FF132238</color>
+    <color name="kanta_slate_steel">#FF1E3A5F</color>
+    <color name="kanta_signal_amber">#FFD97706</color>
+    <color name="kanta_signal_amber_bright">#FFF59E0B</color>
+    <color name="kanta_industrial_emerald">#FF0F766E</color>
+    <color name="kanta_fanfold_cream">#FFFBF9F1</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

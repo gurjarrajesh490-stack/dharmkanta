@@ -1,0 +1,6 @@
+{
+  "name": "Kanta Parchi",
+  "description": "Multi-company weighbridge weight slip generator with 10x6 half-page fanfold print calibration, two-step pending weights, and history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

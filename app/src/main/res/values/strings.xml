@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">Kanta Parchi</string>
+    <string name="nav_new_slip">New Slip</string>
+    <string name="nav_history">History</string>
+    <string name="nav_companies">Companies</string>
+    <string name="nav_print_setup">Print Setup</string>
+    <string name="label_select_company">Select Company / Firm</string>
+    <string name="label_rst_no">RST / Slip No.</string>
+    <string name="label_party_name">Party Name</string>
+    <string name="label_vehicle_no">Vehicle No.</string>
+    <string name="label_material">Material</string>
+    <string name="label_gross_weight">Gross Weight (kg)</string>
+    <string name="label_tare_weight">Tare Weight (kg)</string>
+    <string name="label_net_weight">Net Weight</string>
+    <string name="label_charges">Charges (Rs.)</string>
+    <string name="action_save_pending">Save Pending</string>
+    <string name="action_save_slip">Save Slip</string>
+    <string name="action_save_and_print">Save &amp; Print</string>
+    <string name="action_reprint">Reprint</string>
+    <string name="action_complete_second_weight">Complete 2nd Weight</string>
+    <string name="action_add_company">Add Company</string>
+    <string name="action_print_test_slip">Print Test Half-Page Slip</string>
+    <string name="cd_weighbridge_banner">Electronic weighbridge station illustration</string>
+    <string name="cd_print_slip">Print weighbridge slip</string>
+    <string name="cd_preview_slip">Preview full half-page slip</string>
+    <string name="cd_edit_item">Edit entry</string>
+    <string name="cd_delete_item">Delete entry</string>
+    <string name="cd_stamp_now">Stamp current date and time</string>
+    <string name="cd_pick_date_time">Pick custom date and time</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_reset_form">Reset slip form</string>
+</resources>
