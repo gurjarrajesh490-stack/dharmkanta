@@ -37,15 +37,21 @@ jobs:
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "build-tools;36.0.0" "platforms;android-36"
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-36.1" || true
 
-      - name: Setup Gradle
+      - name: Setup Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: wrapper
+          gradle-version: '9.3.1'
 
-      - name: Prepare gradlew, env, and debug keystore
+      - name: Prepare env and debug keystore
         run: |
-          chmod +x ./gradlew
-          [ -f .env ] || cp .env.example .env
+          [ -f ./gradlew ] && chmod +x ./gradlew || true
+          if [ ! -f .env ]; then
+            if [ -f .env.example ]; then
+              cp .env.example .env
+            else
+              touch .env
+            fi
+          fi
           if [ -f debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore
           elif [ ! -f debug.keystore ]; then
@@ -56,10 +62,10 @@ jobs:
           fi
 
       - name: Run Unit Tests
-        run: ./gradlew :app:testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon
+        run: gradle :app:testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon
 
       - name: Build Debug APK & Debug AAB
-        run: ./gradlew :app:assembleDebug :app:bundleDebug --no-daemon
+        run: gradle :app:assembleDebug :app:bundleDebug --no-daemon
 
       - name: Prepare Release Keystore (from Secrets or CI fallback)
         env:
@@ -83,7 +89,7 @@ jobs:
           fi
 
       - name: Build Release APK & Release AAB
-        run: ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon
+        run: gradle :app:assembleRelease :app:bundleRelease --no-daemon
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
