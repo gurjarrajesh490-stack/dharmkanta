@@ -12,11 +12,14 @@
 2. MAC / LINUX:
    - Double-click "KantaParchi-Desktop.html" to open offline in Chrome/Edge.
 
-3. HALF-PAGE CONTINUOUS FANFOLD PRINTING (PORTRAIT & LANDSCAPE):
-   - Default Orientation is "Auto" so clicking Portrait or Landscape in the
-     Windows/Chrome/Edge Print Dialog works immediately without locking.
-   - All outer and dashed border lines are removed for clean printing with
-     bold high-contrast 14pt typography (adjustable 11pt-20pt).
-   - Switch between 10" x 6", 11" x 7", or Custom inches/mm under "Print Calibration".
+3. CLASSIC DOT-MATRIX KANTA PARCHI & NEXT-LINE STOP PRINTING:
+   - Uses crisp regular-weight monospace font (13pt default, adjustable 10-16pt)
+     with classic ---- dashed dividers and zero outer border box.
+   - Orientation defaults to "Auto" (Portrait/Landscape unlocked) with zero
+     bottom margin. You can also select "Next-Line Stop (8" x 3.8")" under
+     Print Calibration.
+   - For TVS MSP 245 / Epson dot-matrix printers to physically stop on the
+     very next line with zero form-feed: click "Dot-Matrix (.txt)" and drag
+     the downloaded slip onto "Print-DotMatrix-NextLine.bat".
    - All companies, RST serials, pending vehicles, and slip history are saved
      locally offline with zero login required.

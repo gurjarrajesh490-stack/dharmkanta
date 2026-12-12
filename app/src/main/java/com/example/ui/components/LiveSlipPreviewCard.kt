@@ -181,6 +181,8 @@ fun FanfoldPaperSheet(
     val extraColors = LocalKantaExtraColors.current
     val monoFont = JetBrainsMonoFontFamily
     val ink = extraColors.fanfoldInk
+    val (grossDate, grossTime) = SlipDateTimeUtils.splitDateAndTime(slip.grossDateTime)
+    val (tareDate, tareTime) = SlipDateTimeUtils.splitDateAndTime(slip.tareDateTime)
 
     Column(
         modifier = modifier
@@ -191,23 +193,23 @@ fun FanfoldPaperSheet(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 4.dp),
+                .padding(vertical = 10.dp, horizontal = 4.dp),
             verticalAlignment = Alignment.Top
         ) {
-            // Left tractor-feed sprocket holes
             TractorFeedStrip(holeColor = extraColors.fanfoldEdge)
 
-            // Center borderless high-contrast print body
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 8.dp)
+                    .padding(horizontal = 6.dp)
             ) {
-                // Company Header
+                // Company Name & Address (Centered, Regular Crisp Monospace)
                 Text(
                     text = slip.companyName.uppercase(Locale.US).ifBlank { "COMPANY NAME" },
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.sp,
+                    fontFamily = monoFont,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
+                    letterSpacing = 1.sp,
                     color = ink,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
@@ -216,9 +218,10 @@ fun FanfoldPaperSheet(
                 )
                 if (slip.companyAddress.isNotBlank()) {
                     Text(
-                        text = slip.companyAddress,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 10.5.sp,
+                        text = slip.companyAddress.uppercase(Locale.US),
+                        fontFamily = monoFont,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 9.5.sp,
                         color = ink,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
@@ -227,122 +230,75 @@ fun FanfoldPaperSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(4.dp))
+                ClassicDashedLine(color = ink)
+                Spacer(modifier = Modifier.height(4.dp))
 
-                // Title & RST Row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = if (slip.isPending) "WEIGHT SLIP [PENDING]" else "WEIGHBRIDGE SLIP",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp,
-                        color = if (slip.isPending) extraColors.pendingOnContainer else ink
-                    )
-                    Text(
-                        text = "RST: ${slip.rstNo.ifBlank { "---" }}",
-                        fontFamily = monoFont,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 11.5.sp,
-                        color = ink
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Slip Metadata
-                ReceiptKeyValueRow("VEHICLE ", slip.vehicleNo.ifBlank { "---" }, boldValue = true)
-                ReceiptKeyValueRow("PARTY   ", slip.partyName.ifBlank { "---" })
-                ReceiptKeyValueRow("MATERIAL", slip.material.ifBlank { "---" })
-                ReceiptKeyValueRow("CHARGES ", SlipDateTimeUtils.formatCharges(slip.chargesRs), boldValue = true)
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Weight Table Header
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "PARTICULARS",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
-                        color = ink,
-                        modifier = Modifier.weight(0.32f)
-                    )
-                    Text(
-                        text = "WEIGHT (KG)",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
-                        color = ink,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.weight(0.30f)
-                    )
-                    Text(
-                        text = "DATE & TIME",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
-                        color = ink,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.weight(0.38f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(5.dp))
-
-                // Gross Row
-                WeightReceiptRow(
-                    label = "GROSS WT",
-                    weightText = SlipDateTimeUtils.formatWeightPlain(slip.grossWeightKg),
-                    dateTimeText = slip.grossDateTime.ifBlank { "---" },
-                    isHighlight = false
+                // 2-Column Metadata: RST No. / Vehicle No. & Party name / MATERIAL
+                ClassicMetaRow(
+                    leftLabel = "RST No.",
+                    leftValue = slip.rstNo.ifBlank { "---" },
+                    rightLabel = "Vehicle No.",
+                    rightValue = slip.vehicleNo.uppercase(Locale.US).ifBlank { "---" },
+                    ink = ink
                 )
-                // Tare Row
-                WeightReceiptRow(
-                    label = "TARE WT",
-                    weightText = SlipDateTimeUtils.formatWeightPlain(slip.tareWeightKg),
-                    dateTimeText = slip.tareDateTime.ifBlank { "---" },
-                    isHighlight = false
+                ClassicMetaRow(
+                    leftLabel = "Party name",
+                    leftValue = slip.partyName.uppercase(Locale.US).ifBlank { "---" },
+                    rightLabel = "MATERIAL",
+                    rightValue = slip.material.uppercase(Locale.US).ifBlank { "---" },
+                    ink = ink
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
+                ClassicDashedLine(color = ink)
+                Spacer(modifier = Modifier.height(4.dp))
 
-                // Net Row
-                WeightReceiptRow(
-                    label = "NET WT",
-                    weightText = if (slip.netWeightKg != null) {
-                        "${SlipDateTimeUtils.formatWeightPlain(slip.netWeightKg)} kg"
-                    } else {
-                        "PENDING"
-                    },
-                    dateTimeText = SlipDateTimeUtils.formatTonnes(slip.netWeightKg),
-                    isHighlight = true
+                // Gross / Tare / Net with Date & Time
+                ClassicWeightRow(
+                    label = "Gross",
+                    weightText = SlipDateTimeUtils.formatWeightDotMatrix(slip.grossWeightKg),
+                    dateText = grossDate,
+                    timeText = grossTime,
+                    ink = ink
+                )
+                ClassicWeightRow(
+                    label = "Tare",
+                    weightText = SlipDateTimeUtils.formatWeightDotMatrix(slip.tareWeightKg),
+                    dateText = tareDate,
+                    timeText = tareTime,
+                    ink = ink
+                )
+                ClassicWeightRow(
+                    label = "Net",
+                    weightText = SlipDateTimeUtils.formatWeightDotMatrix(slip.netWeightKg),
+                    dateText = "",
+                    timeText = "",
+                    ink = ink
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(4.dp))
+                ClassicDashedLine(color = ink)
+                Spacer(modifier = Modifier.height(4.dp))
 
-                // Signatures & Contact Footer
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Driver Signature",
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 9.5.sp,
-                        color = ink
-                    )
-                    Text(
-                        text = "Weighbridge Operator",
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 9.5.sp,
-                        color = ink
-                    )
-                }
+                // Charges Row
+                Text(
+                    text = "Charges     : Rs     ${SlipDateTimeUtils.formatChargesPlain(slip.chargesRs)}",
+                    fontFamily = monoFont,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 9.5.sp,
+                    color = ink
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+                ClassicDashedLine(color = ink)
 
                 if (slip.companyPhones.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Ph: ${slip.companyPhones}",
-                        fontWeight = FontWeight.SemiBold,
+                        text = "Ph : ${slip.companyPhones.trim()}",
+                        fontFamily = monoFont,
+                        fontWeight = FontWeight.Normal,
                         fontSize = 9.5.sp,
                         color = ink,
                         textAlign = TextAlign.Center,
@@ -353,44 +309,65 @@ fun FanfoldPaperSheet(
                 }
             }
 
-            // Right tractor-feed sprocket holes
             TractorFeedStrip(holeColor = extraColors.fanfoldEdge)
         }
 
-        // Exact 10" x 6" Perforation Cut Boundary
         if (showPerforationFooter) {
             PerforationTearBoundary(
-                label = "TEAR / CUT MARK • ${config.formattedDimensionsBadge()} • ${config.orientation.displayName.uppercase()}"
+                label = "NEXT-LINE STOP • ${config.fontSizePt}pt REGULAR MONO • ${config.orientation.displayName.uppercase()}"
             )
         }
     }
 }
 
 @Composable
-private fun ReceiptKeyValueRow(
-    label: String,
-    value: String,
-    boldValue: Boolean = false
+private fun ClassicDashedLine(color: Color) {
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+    ) {
+        drawLine(
+            color = color.copy(alpha = 0.75f),
+            start = Offset(0f, 0f),
+            end = Offset(size.width, 0f),
+            strokeWidth = 1.5f,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 5f), 0f)
+        )
+    }
+}
+
+@Composable
+private fun ClassicMetaRow(
+    leftLabel: String,
+    leftValue: String,
+    rightLabel: String,
+    rightValue: String,
+    ink: Color
 ) {
-    val extraColors = LocalKantaExtraColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 1.dp)
+            .padding(vertical = 1.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
-            text = "$label: ",
+            text = "$leftLabel : $leftValue",
             fontFamily = JetBrainsMonoFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 10.sp,
-            color = extraColors.fanfoldInkMuted
+            fontWeight = FontWeight.Normal,
+            fontSize = 9.sp,
+            color = ink,
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = value,
+            text = "$rightLabel : $rightValue",
             fontFamily = JetBrainsMonoFontFamily,
-            fontWeight = if (boldValue) FontWeight.Bold else FontWeight.Normal,
-            fontSize = 10.sp,
-            color = extraColors.fanfoldInk,
+            fontWeight = FontWeight.Normal,
+            fontSize = 9.sp,
+            color = ink,
+            modifier = Modifier.weight(1f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -398,45 +375,58 @@ private fun ReceiptKeyValueRow(
 }
 
 @Composable
-private fun WeightReceiptRow(
+private fun ClassicWeightRow(
     label: String,
     weightText: String,
-    dateTimeText: String,
-    isHighlight: Boolean
+    dateText: String,
+    timeText: String,
+    ink: Color
 ) {
-    val extraColors = LocalKantaExtraColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp),
+            .padding(vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = label,
+            text = "$label :",
             fontFamily = JetBrainsMonoFontFamily,
-            fontWeight = if (isHighlight) FontWeight.Bold else FontWeight.Medium,
-            fontSize = if (isHighlight) 11.sp else 10.sp,
-            color = extraColors.fanfoldInk,
-            modifier = Modifier.weight(0.32f)
+            fontWeight = FontWeight.Normal,
+            fontSize = 9.5.sp,
+            color = ink,
+            modifier = Modifier.weight(0.20f),
+            maxLines = 1
         )
         Text(
             text = weightText,
             fontFamily = JetBrainsMonoFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = if (isHighlight) 11.5.sp else 10.sp,
-            color = if (isHighlight) extraColors.completedOnContainer else extraColors.fanfoldInk,
+            fontWeight = FontWeight.Normal,
+            fontSize = 9.5.sp,
+            color = ink,
             textAlign = TextAlign.End,
-            modifier = Modifier.weight(0.28f),
+            modifier = Modifier
+                .weight(0.28f)
+                .padding(end = 6.dp),
             maxLines = 1
         )
         Text(
-            text = dateTimeText,
+            text = if (dateText.isNotBlank()) "Date:$dateText" else "",
             fontFamily = JetBrainsMonoFontFamily,
-            fontWeight = if (isHighlight) FontWeight.Medium else FontWeight.Normal,
+            fontWeight = FontWeight.Normal,
             fontSize = 8.5.sp,
-            color = extraColors.fanfoldInkMuted,
+            color = ink,
+            modifier = Modifier.weight(0.32f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = if (timeText.isNotBlank()) "Time:$timeText" else "",
+            fontFamily = JetBrainsMonoFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 8.5.sp,
+            color = ink,
             textAlign = TextAlign.End,
-            modifier = Modifier.weight(0.40f),
+            modifier = Modifier.weight(0.20f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

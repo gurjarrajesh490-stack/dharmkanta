@@ -84,4 +84,33 @@ object SlipDateTimeUtils {
         }
         return "Rs. ${formatter.format(amount)}"
     }
+
+    fun formatChargesPlain(amount: Double): String {
+        return if (amount % 1.0 == 0.0) {
+            amount.toLong().toString()
+        } else {
+            String.format(Locale.US, "%.2f", amount)
+        }
+    }
+
+    fun formatWeightDotMatrix(weightKg: Long?): String {
+        if (weightKg == null) return "PENDING"
+        return "$weightKg Kg"
+    }
+
+    /**
+     * Splits "12-12-2026 06:09 AM" or "12/12/2026 6:09" into Pair(date="12/12/2026", time="6:09 AM").
+     */
+    fun splitDateAndTime(dateTimeStr: String): Pair<String, String> {
+        val trimmed = dateTimeStr.trim()
+        if (trimmed.isBlank()) return "" to ""
+        val firstSpace = trimmed.indexOf(' ')
+        return if (firstSpace > 0) {
+            val datePart = trimmed.substring(0, firstSpace).replace('-', '/')
+            val timePart = trimmed.substring(firstSpace + 1).trim().removePrefix("0")
+            datePart to timePart
+        } else {
+            trimmed.replace('-', '/') to ""
+        }
+    }
 }

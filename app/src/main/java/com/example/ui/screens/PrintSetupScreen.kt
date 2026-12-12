@@ -71,10 +71,11 @@ import androidx.compose.foundation.layout.widthIn
 
 private val MARGIN_OPTIONS_IN = listOf(0.15, 0.25, 0.35, 0.50)
 private val FONT_SIZE_PRESETS = listOf(
-    12 to "Small (12pt)",
-    14 to "Medium (14pt)",
-    16 to "Large (16pt)",
-    18 to "XL (18pt)"
+    11 to "11pt",
+    12 to "12pt",
+    13 to "13pt",
+    14 to "14pt",
+    15 to "15pt"
 )
 
 @Composable
@@ -292,10 +293,10 @@ fun PrintSetupScreen(
                     }
                 }
 
-                // Print Orientation Selector (Fixes Portrait vs Landscape)
+                // Print Orientation & Next-Line Stop Selector
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "Print Orientation (Portrait / Landscape)",
+                        text = "Print Orientation & Page Stop",
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
@@ -307,26 +308,39 @@ fun PrintSetupScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        PrintOrientation.entries.forEach { orient ->
+                        listOf(PrintOrientation.AUTO, PrintOrientation.PORTRAIT).forEach { orient ->
                             FilterChip(
                                 selected = config.orientation == orient,
                                 onClick = { onSelectOrientation(orient) },
                                 label = {
-                                    Text(
-                                        when (orient) {
-                                            PrintOrientation.AUTO -> "Auto"
-                                            PrintOrientation.PORTRAIT -> "Portrait"
-                                            PrintOrientation.LANDSCAPE -> "Landscape"
-                                        }
-                                    )
+                                    Text(if (orient == PrintOrientation.AUTO) "Auto (P/L)" else "Portrait")
                                 },
-                                modifier = Modifier.testTag("orientation_chip_${orient.name.lowercase()}")
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("orientation_chip_${orient.name.lowercase()}")
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(PrintOrientation.LANDSCAPE, PrintOrientation.COMPACT_STOP).forEach { orient ->
+                            FilterChip(
+                                selected = config.orientation == orient,
+                                onClick = { onSelectOrientation(orient) },
+                                label = {
+                                    Text(if (orient == PrintOrientation.LANDSCAPE) "Landscape" else "Next-Line Stop")
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("orientation_chip_${orient.name.lowercase()}")
                             )
                         }
                     }
                 }
 
-                // Clear Print Font Size Presets + Fine Stepper
+                // Regular Monospace Print Font Size Presets + Fine Stepper
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -335,11 +349,11 @@ fun PrintSetupScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Print Font Size (Bold & Clear)",
+                                text = "Print Font Size (Regular Monospace)",
                                 style = MaterialTheme.typography.titleSmall
                             )
                             Text(
-                                text = "Borderless dark bold print (${config.fontSizePt}pt)",
+                                text = "Clean thin dot-matrix font (${config.fontSizePt}pt — Recommended 13pt)",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -347,7 +361,7 @@ fun PrintSetupScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick = { onChangeFontSize(config.fontSizePt - 1) },
-                                enabled = config.fontSizePt > 11,
+                                enabled = config.fontSizePt > 10,
                                 modifier = Modifier.testTag("decrease_font_size_button")
                             ) {
                                 Icon(Icons.Default.Remove, contentDescription = "Decrease font size")
@@ -360,7 +374,7 @@ fun PrintSetupScreen(
                             )
                             IconButton(
                                 onClick = { onChangeFontSize(config.fontSizePt + 1) },
-                                enabled = config.fontSizePt < 20,
+                                enabled = config.fontSizePt < 16,
                                 modifier = Modifier.testTag("increase_font_size_button")
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = "Increase font size")
@@ -375,7 +389,7 @@ fun PrintSetupScreen(
                             FilterChip(
                                 selected = config.fontSizePt == pt,
                                 onClick = { onChangeFontSize(pt) },
-                                label = { Text(label.substringBefore(" "), fontSize = 11.sp) },
+                                label = { Text(label, fontSize = 11.sp) },
                                 modifier = Modifier.testTag("font_preset_$pt")
                             )
                         }

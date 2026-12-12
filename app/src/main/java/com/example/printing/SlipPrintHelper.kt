@@ -76,6 +76,15 @@ class SlipPrintHelper {
                             ).asLandscape()
                             attrBuilder.setMediaSize(landscapeSheet)
                         }
+                        PrintOrientation.COMPACT_STOP -> {
+                            val compactSheet = PrintAttributes.MediaSize(
+                                "KANTA_COMPACT_STOP_8000x3800",
+                                "Next-Line Stop (8\" x 3.8\")",
+                                3800,
+                                8000
+                            ).asLandscape()
+                            attrBuilder.setMediaSize(compactSheet)
+                        }
                     }
 
                     val printAdapter = webView.createPrintDocumentAdapter(jobName)

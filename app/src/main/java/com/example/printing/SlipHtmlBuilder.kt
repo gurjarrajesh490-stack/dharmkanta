@@ -1,41 +1,52 @@
 package com.example.printing
 
 import com.example.data.local.PrintCalibrationConfig
-import com.example.data.local.SlipStatus
 import com.example.data.local.WeighbridgeSlipEntity
 import com.example.util.SlipDateTimeUtils
 import java.util.Locale
 
 object SlipHtmlBuilder {
 
+    /**
+     * Generates the exact classic Indian Weighbridge Dot-Matrix Kanta Parchi layout:
+     * - Crisp regular-weight monospace ('Courier New') — clean & readable without thick bold smears
+     * - No outer box border; only classic horizontal ---- dashed divider lines
+     * - Exact 2-column RST/Vehicle + Party/Material, Gross/Tare/Net with Date & Time, Charges, and centered Ph footer
+     * - Compact auto height with zero bottom padding/margin so printer stops right after the last line
+     */
     fun buildHalfPageHtml(
         slip: WeighbridgeSlipEntity,
         config: PrintCalibrationConfig
     ): String {
         val pageRule = config.cssPageRule()
-        val usableHeightIn = (config.activeHeightInches - (config.marginInches * 2.0)).coerceAtLeast(3.5)
-        val usableHeightStr = String.format(Locale.US, "%.2fin", usableHeightIn)
-        val basePt = config.fontSizePt.coerceIn(11, 20)
-        val titlePt = basePt + 6
-        val weightPt = basePt + 3
-        val netPt = basePt + 5
-        val smallPt = (basePt - 2).coerceAtLeast(10)
+        val basePt = config.fontSizePt.coerceIn(10, 16)
+        val titlePt = basePt + 2
+        val addrPt = (basePt - 1).coerceAtLeast(10)
 
-        val grossStr = SlipDateTimeUtils.formatWeightKg(slip.grossWeightKg)
-        val tareStr = SlipDateTimeUtils.formatWeightKg(slip.tareWeightKg)
-        val netStr = SlipDateTimeUtils.formatWeightKg(slip.netWeightKg)
-        val netMt = if (slip.netWeightKg != null) SlipDateTimeUtils.formatTonnes(slip.netWeightKg) else ""
-        val chargesStr = SlipDateTimeUtils.formatCharges(slip.chargesRs)
-        val grossDt = slip.grossDateTime.ifBlank { "---" }
-        val tareDt = slip.tareDateTime.ifBlank { "---" }
-        val statusBadge = if (slip.status == SlipStatus.PENDING) " [PENDING 1ST WEIGHT]" else ""
+        val grossWt = SlipDateTimeUtils.formatWeightDotMatrix(slip.grossWeightKg)
+        val tareWt = SlipDateTimeUtils.formatWeightDotMatrix(slip.tareWeightKg)
+        val netWt = SlipDateTimeUtils.formatWeightDotMatrix(slip.netWeightKg)
+
+        val (grossDate, grossTime) = SlipDateTimeUtils.splitDateAndTime(slip.grossDateTime)
+        val (tareDate, tareTime) = SlipDateTimeUtils.splitDateAndTime(slip.tareDateTime)
+
+        val chargesPlain = SlipDateTimeUtils.formatChargesPlain(slip.chargesRs)
+
+        // Format multi-line address cleanly (supports newlines or splitting long comma-separated address)
+        val addressHtml = slip.companyAddress
+            .trim()
+            .lines()
+            .filter { it.isNotBlank() }
+            .joinToString("<br/>") { escapeHtml(it.trim().uppercase(Locale.US)) }
+
+        val phoneLine = slip.companyPhones.trim()
 
         return """
             <!DOCTYPE html>
             <html lang="en">
             <head>
               <meta charset="UTF-8" />
-              <title>Weight Slip ${escapeHtml(slip.rstNo)}</title>
+              <title>Kanta Parchi ${escapeHtml(slip.rstNo)}</title>
               <style>
                 $pageRule
                 * {
@@ -45,224 +56,253 @@ object SlipHtmlBuilder {
                 }
                 html, body {
                   width: 100%;
+                  height: auto !important;
+                  min-height: 0 !important;
                   background: #FFFFFF;
-                  color: #000000;
-                  font-family: Arial, Helvetica, 'Segoe UI', sans-serif;
+                  color: #111111;
+                  font-family: 'Courier New', Courier, monospace;
                   font-size: ${basePt}pt;
-                  font-weight: 600;
-                  line-height: 1.4;
-                  -webkit-print-color-adjust: exact;
-                  print-color-adjust: exact;
+                  font-weight: 400;
+                  line-height: 1.38;
                 }
                 .slip-sheet {
                   width: 100%;
-                  max-height: $usableHeightStr;
-                  overflow: hidden;
+                  height: auto;
                   border: none;
-                  padding: 0.08in 0.14in;
+                  padding: 2px 0 0 0;
+                  margin: 0;
                   page-break-inside: avoid;
                   break-inside: avoid;
                   page-break-after: avoid;
+                  break-after: avoid;
                 }
                 .header {
                   text-align: center;
-                  padding-bottom: 8px;
+                  margin-bottom: 4px;
                 }
                 .company-name {
                   font-size: ${titlePt}pt;
-                  font-weight: 800;
-                  letter-spacing: 0.6px;
+                  font-weight: 400;
+                  letter-spacing: 1.6px;
                   text-transform: uppercase;
-                  color: #000000;
+                  color: #111111;
                 }
                 .company-address {
-                  font-size: ${smallPt}pt;
-                  font-weight: 600;
-                  margin-top: 3px;
-                  color: #000000;
+                  font-size: ${addrPt}pt;
+                  font-weight: 400;
+                  letter-spacing: 0.4px;
+                  margin-top: 2px;
+                  color: #111111;
                 }
-                .slip-title-row {
-                  display: flex;
-                  justify-content: space-between;
-                  align-items: center;
-                  margin-top: 8px;
-                  padding: 6px 0;
-                  font-weight: 800;
-                  font-size: ${basePt}pt;
+                .dash-line {
+                  width: 100%;
+                  border: none;
+                  border-top: 1px dashed #222222;
+                  margin: 5px 0;
+                  height: 0;
                 }
-                .meta-grid {
+                table {
                   width: 100%;
                   border-collapse: collapse;
-                  margin-top: 6px;
+                  border: none;
                 }
-                .meta-grid td {
-                  padding: 4px 4px;
+                td {
+                  border: none;
+                  padding: 1.5px 2px;
                   vertical-align: top;
-                  font-size: ${basePt}pt;
-                }
-                .lbl {
-                  font-weight: 700;
-                  width: 19%;
+                  font-weight: 400;
                   white-space: nowrap;
                 }
-                .val {
+                .meta-lbl {
+                  width: 17%;
+                }
+                .meta-colon {
+                  width: 2%;
+                }
+                .meta-val {
                   width: 31%;
-                  font-weight: 700;
+                  white-space: normal;
                 }
-                .weights-table {
-                  width: 100%;
-                  border-collapse: collapse;
-                  margin-top: 10px;
+                .wt-lbl {
+                  width: 10%;
                 }
-                .weights-table th, .weights-table td {
-                  padding: 6px 6px;
-                  text-align: left;
+                .wt-colon {
+                  width: 2%;
                 }
-                .weights-table th {
-                  font-size: ${smallPt}pt;
-                  font-weight: 800;
-                  text-transform: uppercase;
-                  padding-bottom: 6px;
-                }
-                .wt-num {
+                .wt-val {
+                  width: 22%;
                   text-align: right;
-                  font-family: 'Courier New', Consolas, monospace;
-                  font-size: ${weightPt}pt;
-                  font-weight: 800;
-                  white-space: nowrap;
+                  padding-right: 14px;
                 }
-                .dt-col {
-                  padding-left: 16px;
-                  font-size: ${smallPt}pt;
-                  font-weight: 700;
+                .wt-date {
+                  width: 38%;
                 }
-                .net-row td {
-                  padding-top: 10px;
-                  padding-bottom: 8px;
-                  font-size: ${netPt}pt;
-                  font-weight: 800;
+                .wt-time {
+                  width: 28%;
                 }
-                .net-row .wt-num {
-                  font-size: ${netPt}pt;
+                .charges-row {
+                  padding: 2px 2px;
                 }
-                .footer {
-                  padding-top: 14px;
-                }
-                .signatures {
-                  display: flex;
-                  justify-content: space-between;
-                  margin-top: 16px;
-                  margin-bottom: 8px;
-                  font-size: ${smallPt}pt;
-                  font-weight: 700;
-                }
-                .sig-item {
-                  min-width: 2in;
+                .phone-footer {
                   text-align: center;
-                }
-                .contact-bar {
-                  text-align: center;
-                  font-size: ${smallPt}pt;
-                  font-weight: 700;
-                  padding-top: 6px;
+                  padding-top: 2px;
+                  padding-bottom: 0;
+                  margin-bottom: 0;
+                  font-weight: 400;
                 }
               </style>
             </head>
             <body>
               <div class="slip-sheet">
                 <div class="header">
-                  <div class="company-name">${escapeHtml(slip.companyName)}</div>
-                  <div class="company-address">${escapeHtml(slip.companyAddress)}</div>
-                  <div class="slip-title-row">
-                    <span>WEIGHBRIDGE SLIP (KANTA PARCHI)$statusBadge</span>
-                    <span>RST NO: ${escapeHtml(slip.rstNo)}</span>
-                  </div>
+                  <div class="company-name">${escapeHtml(slip.companyName.uppercase(Locale.US))}</div>
+                  ${if (addressHtml.isNotBlank()) "<div class=\"company-address\">$addressHtml</div>" else ""}
                 </div>
 
-                <table class="meta-grid">
+                <div class="dash-line"></div>
+
+                <table>
                   <tr>
-                    <td class="lbl">VEHICLE NO :</td>
-                    <td class="val">${escapeHtml(slip.vehicleNo.ifBlank { "---" })}</td>
-                    <td class="lbl">PARTY NAME :</td>
-                    <td class="val">${escapeHtml(slip.partyName.ifBlank { "---" })}</td>
+                    <td class="meta-lbl">RST No.</td>
+                    <td class="meta-colon">:</td>
+                    <td class="meta-val">${escapeHtml(slip.rstNo)}</td>
+                    <td class="meta-lbl">Vehicle No.</td>
+                    <td class="meta-colon">:</td>
+                    <td class="meta-val">${escapeHtml(slip.vehicleNo.uppercase(Locale.US).ifBlank { "---" })}</td>
                   </tr>
                   <tr>
-                    <td class="lbl">MATERIAL :</td>
-                    <td class="val">${escapeHtml(slip.material.ifBlank { "---" })}</td>
-                    <td class="lbl">CHARGES :</td>
-                    <td class="val">${escapeHtml(chargesStr)}</td>
+                    <td class="meta-lbl">Party name</td>
+                    <td class="meta-colon">:</td>
+                    <td class="meta-val">${escapeHtml(slip.partyName.uppercase(Locale.US).ifBlank { "---" })}</td>
+                    <td class="meta-lbl">MATERIAL</td>
+                    <td class="meta-colon">:</td>
+                    <td class="meta-val">${escapeHtml(slip.material.uppercase(Locale.US).ifBlank { "---" })}</td>
                   </tr>
                 </table>
 
-                <table class="weights-table">
-                  <thead>
-                    <tr>
-                      <th style="width: 25%;">PARTICULARS</th>
-                      <th style="width: 31%; text-align: right;">WEIGHT (KG)</th>
-                      <th style="width: 44%; padding-left: 16px;">DATE &amp; TIME</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>GROSS WEIGHT</td>
-                      <td class="wt-num">${escapeHtml(grossStr)}</td>
-                      <td class="dt-col">${escapeHtml(grossDt)}</td>
-                    </tr>
-                    <tr>
-                      <td>TARE WEIGHT</td>
-                      <td class="wt-num">${escapeHtml(tareStr)}</td>
-                      <td class="dt-col">${escapeHtml(tareDt)}</td>
-                    </tr>
-                    <tr class="net-row">
-                      <td>NET WEIGHT</td>
-                      <td class="wt-num">${escapeHtml(netStr)}</td>
-                      <td class="dt-col">${escapeHtml(netMt)}</td>
-                    </tr>
-                  </tbody>
+                <div class="dash-line"></div>
+
+                <table>
+                  <tr>
+                    <td class="wt-lbl">Gross</td>
+                    <td class="wt-colon">:</td>
+                    <td class="wt-val">${escapeHtml(grossWt)}</td>
+                    <td class="wt-date">${if (grossDate.isNotBlank()) "Date: ${escapeHtml(grossDate)}" else ""}</td>
+                    <td class="wt-time">${if (grossTime.isNotBlank()) "Time: ${escapeHtml(grossTime)}" else ""}</td>
+                  </tr>
+                  <tr>
+                    <td class="wt-lbl">Tare</td>
+                    <td class="wt-colon">:</td>
+                    <td class="wt-val">${escapeHtml(tareWt)}</td>
+                    <td class="wt-date">${if (tareDate.isNotBlank()) "Date: ${escapeHtml(tareDate)}" else ""}</td>
+                    <td class="wt-time">${if (tareTime.isNotBlank()) "Time: ${escapeHtml(tareTime)}" else ""}</td>
+                  </tr>
+                  <tr>
+                    <td class="wt-lbl">Net</td>
+                    <td class="wt-colon">:</td>
+                    <td class="wt-val">${escapeHtml(netWt)}</td>
+                    <td class="wt-date"></td>
+                    <td class="wt-time"></td>
+                  </tr>
                 </table>
 
-                <div class="footer">
-                  <div class="signatures">
-                    <div class="sig-item">Driver / Party Signature</div>
-                    <div class="sig-item">Weighbridge Operator</div>
-                  </div>
-                  <div class="contact-bar">
-                    Ph: ${escapeHtml(slip.companyPhones.ifBlank { "N/A" })} &nbsp;|&nbsp; Please verify weight before leaving
-                  </div>
-                </div>
+                <div class="dash-line"></div>
+
+                <table>
+                  <tr>
+                    <td class="meta-lbl charges-row">Charges</td>
+                    <td class="meta-colon charges-row">:</td>
+                    <td class="charges-row">Rs &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${escapeHtml(chargesPlain)}</td>
+                  </tr>
+                </table>
+
+                <div class="dash-line"></div>
+
+                ${if (phoneLine.isNotBlank()) "<div class=\"phone-footer\">Ph : ${escapeHtml(phoneLine)}</div>" else ""}
               </div>
             </body>
             </html>
         """.trimIndent()
     }
 
+    /**
+     * Exact 64-column plain text Kanta Parchi matching classic dot-matrix output.
+     * Ends with a single newline (NO form-feed \f) so raw dot-matrix printers stop on the next line.
+     */
     fun buildPlainTextReceipt(
         slip: WeighbridgeSlipEntity,
-        config: PrintCalibrationConfig
+        @Suppress("UNUSED_PARAMETER") config: PrintCalibrationConfig
     ): String {
+        val width = 64
+        val dashes = "-".repeat(width)
+        val (grossDate, grossTime) = SlipDateTimeUtils.splitDateAndTime(slip.grossDateTime)
+        val (tareDate, tareTime) = SlipDateTimeUtils.splitDateAndTime(slip.tareDateTime)
+
+        fun center(text: String): String {
+            val t = text.trim()
+            if (t.length >= width) return t
+            val pad = (width - t.length) / 2
+            return " ".repeat(pad) + t
+        }
+
         val sb = StringBuilder()
-        sb.appendLine(slip.companyName.uppercase(Locale.US))
-        if (slip.companyAddress.isNotBlank()) sb.appendLine(slip.companyAddress)
-        sb.appendLine()
-        sb.appendLine("WEIGHBRIDGE SLIP (KANTA PARCHI)")
-        sb.appendLine("RST No.     : ${slip.rstNo}")
-        sb.appendLine("Status      : ${if (slip.isPending) "PENDING (1st Weight)" else "COMPLETED"}")
-        sb.appendLine("Vehicle No. : ${slip.vehicleNo.ifBlank { "---" }}")
-        sb.appendLine("Party Name  : ${slip.partyName.ifBlank { "---" }}")
-        sb.appendLine("Material    : ${slip.material.ifBlank { "---" }}")
-        sb.appendLine()
-        sb.appendLine("Gross Wt.   : ${SlipDateTimeUtils.formatWeightKg(slip.grossWeightKg)}  (${slip.grossDateTime.ifBlank { "---" }})")
-        sb.appendLine("Tare Wt.    : ${SlipDateTimeUtils.formatWeightKg(slip.tareWeightKg)}  (${slip.tareDateTime.ifBlank { "---" }})")
-        sb.appendLine("NET WEIGHT  : ${SlipDateTimeUtils.formatWeightKg(slip.netWeightKg)}")
-        if (slip.netWeightKg != null) {
-            sb.appendLine("In Tonnes   : ${SlipDateTimeUtils.formatTonnes(slip.netWeightKg)}")
+        sb.appendLine(center(slip.companyName.uppercase(Locale.US)))
+        slip.companyAddress.trim().lines().filter { it.isNotBlank() }.forEach { line ->
+            sb.appendLine(center(line.trim().uppercase(Locale.US)))
         }
-        sb.appendLine("Charges     : ${SlipDateTimeUtils.formatCharges(slip.chargesRs)}")
-        sb.appendLine()
+        sb.appendLine(dashes)
+        sb.appendLine(
+            String.format(
+                Locale.US,
+                "%-11s : %-18s %-11s : %s",
+                "RST No.", slip.rstNo,
+                "Vehicle No.", slip.vehicleNo.uppercase(Locale.US).ifBlank { "---" }
+            )
+        )
+        sb.appendLine(
+            String.format(
+                Locale.US,
+                "%-11s : %-18s %-11s : %s",
+                "Party name", slip.partyName.uppercase(Locale.US).ifBlank { "---" },
+                "MATERIAL", slip.material.uppercase(Locale.US).ifBlank { "---" }
+            )
+        )
+        sb.appendLine(dashes)
+        val grossWt = SlipDateTimeUtils.formatWeightDotMatrix(slip.grossWeightKg)
+        val tareWt = SlipDateTimeUtils.formatWeightDotMatrix(slip.tareWeightKg)
+        val netWt = SlipDateTimeUtils.formatWeightDotMatrix(slip.netWeightKg)
+        sb.appendLine(
+            String.format(
+                Locale.US,
+                "%-5s : %11s   %-16s   %s",
+                "Gross", grossWt,
+                if (grossDate.isNotBlank()) "Date: $grossDate" else "",
+                if (grossTime.isNotBlank()) "Time: $grossTime" else ""
+            ).trimEnd()
+        )
+        sb.appendLine(
+            String.format(
+                Locale.US,
+                "%-5s : %11s   %-16s   %s",
+                "Tare", tareWt,
+                if (tareDate.isNotBlank()) "Date: $tareDate" else "",
+                if (tareTime.isNotBlank()) "Time: $tareTime" else ""
+            ).trimEnd()
+        )
+        sb.appendLine(String.format(Locale.US, "%-5s : %11s", "Net", netWt))
+        sb.appendLine(dashes)
+        sb.appendLine(
+            String.format(
+                Locale.US,
+                "%-11s : Rs %10s",
+                "Charges",
+                SlipDateTimeUtils.formatChargesPlain(slip.chargesRs)
+            )
+        )
+        sb.appendLine(dashes)
         if (slip.companyPhones.isNotBlank()) {
-            sb.appendLine("Contact: ${slip.companyPhones}")
+            sb.appendLine(center("Ph : ${slip.companyPhones.trim()}"))
         }
-        sb.appendLine("Format : ${config.formattedDimensionsBadge()}")
         return sb.toString()
     }
 

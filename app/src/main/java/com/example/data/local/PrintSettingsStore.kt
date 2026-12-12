@@ -57,15 +57,19 @@ enum class PaperUnit(val label: String, val cssUnit: String) {
 enum class PrintOrientation(val displayName: String, val subtitle: String) {
     AUTO(
         displayName = "Auto (Print Dialog)",
-        subtitle = "Choose Portrait or Landscape freely while printing"
+        subtitle = "Choose Portrait or Landscape freely while printing (zero bottom gap)"
     ),
     PORTRAIT(
         displayName = "Portrait (Upright)",
-        subtitle = "Always prints upright in top half of 10\"×12\" paper"
+        subtitle = "Prints upright on continuous paper without rotating sideways"
     ),
     LANDSCAPE(
         displayName = "Landscape (Wide)",
-        subtitle = "Prints sideways across wide paper"
+        subtitle = "Prints sideways across wide continuous paper"
+    ),
+    COMPACT_STOP(
+        displayName = "Next-Line Stop",
+        subtitle = "Compact 8\" × 3.8\" height so dot-matrix printer stops right after last line"
     )
 }
 
@@ -76,7 +80,7 @@ data class PrintCalibrationConfig(
     val customWidthInches: Double = 10.0,
     val customHeightInches: Double = 6.0,
     val marginInches: Double = 0.25,
-    val fontSizePt: Int = 14,
+    val fontSizePt: Int = 13,
     val showTearLineInPreview: Boolean = true,
     val selectedCompanyId: Long = -1L
 ) {
@@ -119,19 +123,20 @@ data class PrintCalibrationConfig(
     }
 
     fun cssPageRule(): String {
-        val marginStr = if (unit == PaperUnit.MILLIMETERS && preset == PaperPreset.CUSTOM) {
+        val sideMarginStr = if (unit == PaperUnit.MILLIMETERS && preset == PaperPreset.CUSTOM) {
             "${String.format(Locale.US, "%.1f", marginInches * 25.4)}mm"
         } else {
             val mIn = String.format(Locale.US, "%.2f", marginInches).trimEnd('0').trimEnd('.')
             "${mIn}in"
         }
 
-        // Never emit a wider-than-tall `size: 10in 6in` rule in Auto/Portrait mode,
-        // because Chrome & Android WebView interpret width > height as forced Landscape!
+        // Bottom margin is strictly 0in so printing ends immediately after the last line.
+        // Auto/Portrait never emit a wide `size: 10in 6in` rule so Portrait/Landscape stays unlocked.
         return when (orientation) {
-            PrintOrientation.AUTO -> "@page { margin: $marginStr; }"
-            PrintOrientation.PORTRAIT -> "@page { size: portrait; margin: $marginStr; }"
-            PrintOrientation.LANDSCAPE -> "@page { size: landscape; margin: $marginStr; }"
+            PrintOrientation.AUTO -> "@page { margin: 0.15in $sideMarginStr 0in $sideMarginStr; }"
+            PrintOrientation.PORTRAIT -> "@page { size: portrait; margin: 0.15in $sideMarginStr 0in $sideMarginStr; }"
+            PrintOrientation.LANDSCAPE -> "@page { size: landscape; margin: 0.15in $sideMarginStr 0in $sideMarginStr; }"
+            PrintOrientation.COMPACT_STOP -> "@page { size: 8in 3.8in; margin: 0.1in 0.2in 0in 0.2in; }"
         }
     }
 }
@@ -164,7 +169,7 @@ class PrintSettingsStore(private val context: Context) {
             customWidthInches = prefs[Keys.CUSTOM_WIDTH_IN] ?: 10.0,
             customHeightInches = prefs[Keys.CUSTOM_HEIGHT_IN] ?: 6.0,
             marginInches = prefs[Keys.MARGIN_IN] ?: 0.25,
-            fontSizePt = (prefs[Keys.FONT_SIZE_PT] ?: 14).coerceIn(11, 20),
+            fontSizePt = (prefs[Keys.FONT_SIZE_PT] ?: 13).coerceIn(10, 16),
             showTearLineInPreview = prefs[Keys.SHOW_TEAR_LINE] ?: true,
             selectedCompanyId = prefs[Keys.SELECTED_COMPANY_ID] ?: -1L
         )
@@ -204,7 +209,7 @@ class PrintSettingsStore(private val context: Context) {
 
     suspend fun updateFontSizePt(fontSizePt: Int) {
         context.printSettingsDataStore.edit { prefs ->
-            prefs[Keys.FONT_SIZE_PT] = fontSizePt.coerceIn(11, 20)
+            prefs[Keys.FONT_SIZE_PT] = fontSizePt.coerceIn(10, 16)
         }
     }
 

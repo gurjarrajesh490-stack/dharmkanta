@@ -22,10 +22,10 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `default print calibration unlocks portrait and landscape`() {
+  fun `default print calibration uses zero bottom margin and unlocked portrait landscape`() {
     val config = PrintCalibrationConfig()
     assertEquals(PrintOrientation.AUTO, config.orientation)
-    assertEquals("@page { margin: 0.25in; }", config.cssPageRule())
+    assertEquals("@page { margin: 0.15in 0.25in 0in 0.25in; }", config.cssPageRule())
     assertEquals(10000, config.widthMils)
     assertEquals(6000, config.heightMils)
   }
