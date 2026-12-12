@@ -123,14 +123,15 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Kanta Parchi v1.0.${{ github.run_number }} (APK + AAB + Desktop)
+          tag_name: v1.1.${{ github.run_number }}
+          name: Kanta Parchi v1.1.${{ github.run_number }} (APK + AAB + Desktop)
           make_latest: true
           body: |
-            ### Direct App Downloads — Kanta Parchi
+            ### Direct App Downloads — Kanta Parchi v1.1
             - **Android Release APK (`KantaParchi-Release.apk`)**: Install directly on Android phones, tablets, and ChromeOS.
             - **Google Play Bundle (`KantaParchi-Release.aab`)**: Upload directly to Google Play Console.
-            - **Desktop App (`KantaParchi-Desktop-App.zip`)**: Extract and double-click `Launch-KantaParchi-Windows.bat` (or `Create-Desktop-Shortcut.vbs` for a Desktop icon) for offline Windows/Mac/Linux weighbridge printing with exact `10" × 6"` half-page calibration.
+            - **Desktop App (`KantaParchi-Desktop-App.zip`)**: Extract and double-click `Launch-KantaParchi-Windows.bat` (or `Create-Desktop-Shortcut.vbs` for a Desktop icon) for offline Windows/Mac/Linux weighbridge printing.
+            - **What's Fixed**: Portrait & Landscape print orientation unlocked, bold high-contrast readable print fonts (14pt default, 11–20pt selectable), and all border lines removed.
           files: |
             release-downloads/KantaParchi-Release.apk
             release-downloads/KantaParchi-Release.aab

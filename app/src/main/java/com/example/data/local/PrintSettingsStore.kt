@@ -54,13 +54,29 @@ enum class PaperUnit(val label: String, val cssUnit: String) {
     MILLIMETERS("mm", "mm")
 }
 
+enum class PrintOrientation(val displayName: String, val subtitle: String) {
+    AUTO(
+        displayName = "Auto (Print Dialog)",
+        subtitle = "Choose Portrait or Landscape freely while printing"
+    ),
+    PORTRAIT(
+        displayName = "Portrait (Upright)",
+        subtitle = "Always prints upright in top half of 10\"×12\" paper"
+    ),
+    LANDSCAPE(
+        displayName = "Landscape (Wide)",
+        subtitle = "Prints sideways across wide paper"
+    )
+}
+
 data class PrintCalibrationConfig(
     val preset: PaperPreset = PaperPreset.FANFOLD_10X6,
     val unit: PaperUnit = PaperUnit.INCHES,
+    val orientation: PrintOrientation = PrintOrientation.AUTO,
     val customWidthInches: Double = 10.0,
     val customHeightInches: Double = 6.0,
     val marginInches: Double = 0.25,
-    val fontSizePt: Int = 11,
+    val fontSizePt: Int = 14,
     val showTearLineInPreview: Boolean = true,
     val selectedCompanyId: Long = -1L
 ) {
@@ -78,6 +94,9 @@ data class PrintCalibrationConfig(
             PaperPreset.CUSTOM -> customHeightInches.coerceIn(3.0, 12.0)
         }
 
+    val fullSheetHeightInches: Double
+        get() = activeHeightInches * 2.0
+
     val activeWidthMm: Int
         get() = (activeWidthInches * 25.4).roundToInt()
 
@@ -90,6 +109,9 @@ data class PrintCalibrationConfig(
     val heightMils: Int
         get() = (activeHeightInches * 1000.0).roundToInt()
 
+    val fullSheetHeightMils: Int
+        get() = (fullSheetHeightInches * 1000.0).roundToInt()
+
     fun formattedDimensionsBadge(): String {
         val wIn = String.format(Locale.US, "%.2f", activeWidthInches).trimEnd('0').trimEnd('.')
         val hIn = String.format(Locale.US, "%.2f", activeHeightInches).trimEnd('0').trimEnd('.')
@@ -97,16 +119,19 @@ data class PrintCalibrationConfig(
     }
 
     fun cssPageRule(): String {
-        return if (unit == PaperUnit.MILLIMETERS && preset == PaperPreset.CUSTOM) {
-            val wMm = String.format(Locale.US, "%.1f", activeWidthInches * 25.4)
-            val hMm = String.format(Locale.US, "%.1f", activeHeightInches * 25.4)
-            val mMm = String.format(Locale.US, "%.1f", marginInches * 25.4)
-            "@page { size: ${wMm}mm ${hMm}mm; margin: ${mMm}mm; }"
+        val marginStr = if (unit == PaperUnit.MILLIMETERS && preset == PaperPreset.CUSTOM) {
+            "${String.format(Locale.US, "%.1f", marginInches * 25.4)}mm"
         } else {
-            val wIn = String.format(Locale.US, "%.2f", activeWidthInches).trimEnd('0').trimEnd('.')
-            val hIn = String.format(Locale.US, "%.2f", activeHeightInches).trimEnd('0').trimEnd('.')
             val mIn = String.format(Locale.US, "%.2f", marginInches).trimEnd('0').trimEnd('.')
-            "@page { size: ${wIn}in ${hIn}in; margin: ${mIn}in; }"
+            "${mIn}in"
+        }
+
+        // Never emit a wider-than-tall `size: 10in 6in` rule in Auto/Portrait mode,
+        // because Chrome & Android WebView interpret width > height as forced Landscape!
+        return when (orientation) {
+            PrintOrientation.AUTO -> "@page { margin: $marginStr; }"
+            PrintOrientation.PORTRAIT -> "@page { size: portrait; margin: $marginStr; }"
+            PrintOrientation.LANDSCAPE -> "@page { size: landscape; margin: $marginStr; }"
         }
     }
 }
@@ -116,6 +141,7 @@ class PrintSettingsStore(private val context: Context) {
     private object Keys {
         val PRESET = stringPreferencesKey("paper_preset")
         val UNIT = stringPreferencesKey("paper_unit")
+        val ORIENTATION = stringPreferencesKey("print_orientation")
         val CUSTOM_WIDTH_IN = doublePreferencesKey("custom_width_in")
         val CUSTOM_HEIGHT_IN = doublePreferencesKey("custom_height_in")
         val MARGIN_IN = doublePreferencesKey("margin_in")
@@ -127,15 +153,18 @@ class PrintSettingsStore(private val context: Context) {
     val configFlow: Flow<PrintCalibrationConfig> = context.printSettingsDataStore.data.map { prefs ->
         val presetName = prefs[Keys.PRESET] ?: PaperPreset.FANFOLD_10X6.name
         val unitName = prefs[Keys.UNIT] ?: PaperUnit.INCHES.name
+        val orientName = prefs[Keys.ORIENTATION] ?: PrintOrientation.AUTO.name
         PrintCalibrationConfig(
             preset = PaperPreset.entries.firstOrNull { it.name == presetName }
                 ?: PaperPreset.FANFOLD_10X6,
             unit = PaperUnit.entries.firstOrNull { it.name == unitName }
                 ?: PaperUnit.INCHES,
+            orientation = PrintOrientation.entries.firstOrNull { it.name == orientName }
+                ?: PrintOrientation.AUTO,
             customWidthInches = prefs[Keys.CUSTOM_WIDTH_IN] ?: 10.0,
             customHeightInches = prefs[Keys.CUSTOM_HEIGHT_IN] ?: 6.0,
             marginInches = prefs[Keys.MARGIN_IN] ?: 0.25,
-            fontSizePt = prefs[Keys.FONT_SIZE_PT] ?: 11,
+            fontSizePt = (prefs[Keys.FONT_SIZE_PT] ?: 14).coerceIn(11, 20),
             showTearLineInPreview = prefs[Keys.SHOW_TEAR_LINE] ?: true,
             selectedCompanyId = prefs[Keys.SELECTED_COMPANY_ID] ?: -1L
         )
@@ -150,6 +179,12 @@ class PrintSettingsStore(private val context: Context) {
     suspend fun updateUnit(unit: PaperUnit) {
         context.printSettingsDataStore.edit { prefs ->
             prefs[Keys.UNIT] = unit.name
+        }
+    }
+
+    suspend fun updateOrientation(orientation: PrintOrientation) {
+        context.printSettingsDataStore.edit { prefs ->
+            prefs[Keys.ORIENTATION] = orientation.name
         }
     }
 
@@ -169,7 +204,7 @@ class PrintSettingsStore(private val context: Context) {
 
     suspend fun updateFontSizePt(fontSizePt: Int) {
         context.printSettingsDataStore.edit { prefs ->
-            prefs[Keys.FONT_SIZE_PT] = fontSizePt.coerceIn(9, 15)
+            prefs[Keys.FONT_SIZE_PT] = fontSizePt.coerceIn(11, 20)
         }
     }
 

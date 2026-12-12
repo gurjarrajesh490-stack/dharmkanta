@@ -181,40 +181,33 @@ fun FanfoldPaperSheet(
     val extraColors = LocalKantaExtraColors.current
     val monoFont = JetBrainsMonoFontFamily
     val ink = extraColors.fanfoldInk
-    val inkMuted = extraColors.fanfoldInkMuted
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))
             .background(extraColors.fanfoldPaper)
-            .border(
-                width = 1.dp,
-                color = extraColors.fanfoldEdge,
-                shape = RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
-            )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 10.dp, horizontal = 4.dp),
+                .padding(vertical = 12.dp, horizontal = 4.dp),
             verticalAlignment = Alignment.Top
         ) {
             // Left tractor-feed sprocket holes
             TractorFeedStrip(holeColor = extraColors.fanfoldEdge)
 
-            // Center monospaced dot-matrix print body
+            // Center borderless high-contrast print body
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 6.dp)
+                    .padding(horizontal = 8.dp)
             ) {
                 // Company Header
                 Text(
                     text = slip.companyName.uppercase(Locale.US).ifBlank { "COMPANY NAME" },
-                    fontFamily = monoFont,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp,
                     color = ink,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
@@ -224,9 +217,9 @@ fun FanfoldPaperSheet(
                 if (slip.companyAddress.isNotBlank()) {
                     Text(
                         text = slip.companyAddress,
-                        fontFamily = monoFont,
-                        fontSize = 9.5.sp,
-                        color = inkMuted,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 10.5.sp,
+                        color = ink,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                         maxLines = 2,
@@ -234,9 +227,7 @@ fun FanfoldPaperSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
-                DashedReceiptDivider(color = ink)
-                Spacer(modifier = Modifier.height(5.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Title & RST Row
                 Row(
@@ -245,21 +236,20 @@ fun FanfoldPaperSheet(
                 ) {
                     Text(
                         text = if (slip.isPending) "WEIGHT SLIP [PENDING]" else "WEIGHBRIDGE SLIP",
-                        fontFamily = monoFont,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         color = if (slip.isPending) extraColors.pendingOnContainer else ink
                     )
                     Text(
                         text = "RST: ${slip.rstNo.ifBlank { "---" }}",
                         fontFamily = monoFont,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
+                        fontSize = 11.5.sp,
                         color = ink
                     )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Slip Metadata
                 ReceiptKeyValueRow("VEHICLE ", slip.vehicleNo.ifBlank { "---" }, boldValue = true)
@@ -267,41 +257,36 @@ fun FanfoldPaperSheet(
                 ReceiptKeyValueRow("MATERIAL", slip.material.ifBlank { "---" })
                 ReceiptKeyValueRow("CHARGES ", SlipDateTimeUtils.formatCharges(slip.chargesRs), boldValue = true)
 
-                Spacer(modifier = Modifier.height(6.dp))
-                DashedReceiptDivider(color = ink)
-                Spacer(modifier = Modifier.height(5.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Weight Table Header
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "WEIGHT TYPE",
-                        fontFamily = monoFont,
+                        text = "PARTICULARS",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 9.sp,
-                        color = inkMuted,
+                        fontSize = 10.sp,
+                        color = ink,
                         modifier = Modifier.weight(0.32f)
                     )
                     Text(
-                        text = "KG",
-                        fontFamily = monoFont,
+                        text = "WEIGHT (KG)",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 9.sp,
-                        color = inkMuted,
+                        fontSize = 10.sp,
+                        color = ink,
                         textAlign = TextAlign.End,
-                        modifier = Modifier.weight(0.28f)
+                        modifier = Modifier.weight(0.30f)
                     )
                     Text(
                         text = "DATE & TIME",
-                        fontFamily = monoFont,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 9.sp,
-                        color = inkMuted,
+                        fontSize = 10.sp,
+                        color = ink,
                         textAlign = TextAlign.End,
-                        modifier = Modifier.weight(0.40f)
+                        modifier = Modifier.weight(0.38f)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(5.dp))
 
                 // Gross Row
                 WeightReceiptRow(
@@ -318,9 +303,7 @@ fun FanfoldPaperSheet(
                     isHighlight = false
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
-                DashedReceiptDivider(color = inkMuted)
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 // Net Row
                 WeightReceiptRow(
@@ -334,9 +317,7 @@ fun FanfoldPaperSheet(
                     isHighlight = true
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
-                DashedReceiptDivider(color = ink)
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Signatures & Contact Footer
                 Row(
@@ -344,26 +325,26 @@ fun FanfoldPaperSheet(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Driver Sign: ________",
-                        fontFamily = monoFont,
-                        fontSize = 9.sp,
-                        color = inkMuted
+                        text = "Driver Signature",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 9.5.sp,
+                        color = ink
                     )
                     Text(
-                        text = "Operator: ________",
-                        fontFamily = monoFont,
-                        fontSize = 9.sp,
-                        color = inkMuted
+                        text = "Weighbridge Operator",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 9.5.sp,
+                        color = ink
                     )
                 }
 
                 if (slip.companyPhones.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(5.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Ph: ${slip.companyPhones}",
-                        fontFamily = monoFont,
-                        fontSize = 9.sp,
-                        color = inkMuted,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 9.5.sp,
+                        color = ink,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                         maxLines = 1,
@@ -379,7 +360,7 @@ fun FanfoldPaperSheet(
         // Exact 10" x 6" Perforation Cut Boundary
         if (showPerforationFooter) {
             PerforationTearBoundary(
-                label = "TEAR / CUT MARK • ${config.formattedDimensionsBadge()} • MARGIN ${config.marginInches}\""
+                label = "TEAR / CUT MARK • ${config.formattedDimensionsBadge()} • ${config.orientation.displayName.uppercase()}"
             )
         }
     }
@@ -479,23 +460,6 @@ private fun TractorFeedStrip(holeColor: Color) {
                     .background(holeColor)
             )
         }
-    }
-}
-
-@Composable
-private fun DashedReceiptDivider(color: Color) {
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-    ) {
-        drawLine(
-            color = color.copy(alpha = 0.7f),
-            start = Offset(0f, 0f),
-            end = Offset(size.width, 0f),
-            strokeWidth = 2f,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 7f), 0f)
-        )
     }
 }
 

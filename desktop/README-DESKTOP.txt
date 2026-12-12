@@ -12,8 +12,11 @@
 2. MAC / LINUX:
    - Double-click "KantaParchi-Desktop.html" to open offline in Chrome/Edge.
 
-3. 10" x 6" HALF-PAGE CONTINUOUS FANFOLD PRINTING:
-   - Default CSS is calibrated to: @page { size: 10in 6in; margin: 0.25in; }
-   - Switch to 11" x 7" or Custom inches/mm anytime under "Print Calibration".
+3. HALF-PAGE CONTINUOUS FANFOLD PRINTING (PORTRAIT & LANDSCAPE):
+   - Default Orientation is "Auto" so clicking Portrait or Landscape in the
+     Windows/Chrome/Edge Print Dialog works immediately without locking.
+   - All outer and dashed border lines are removed for clean printing with
+     bold high-contrast 14pt typography (adjustable 11pt-20pt).
+   - Switch between 10" x 6", 11" x 7", or Custom inches/mm under "Print Calibration".
    - All companies, RST serials, pending vehicles, and slip history are saved
      locally offline with zero login required.

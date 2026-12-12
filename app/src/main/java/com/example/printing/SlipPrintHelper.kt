@@ -8,6 +8,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.example.data.local.PrintCalibrationConfig
+import com.example.data.local.PrintOrientation
 import com.example.data.local.WeighbridgeSlipEntity
 
 class SlipPrintHelper {
@@ -41,29 +42,44 @@ class SlipPrintHelper {
                         return
                     }
 
-                    val rawWidthMils = config.widthMils.coerceAtLeast(3000)
-                    val rawHeightMils = config.heightMils.coerceAtLeast(2500)
-                    val baseSize = PrintAttributes.MediaSize(
-                        "KANTA_FANFOLD_${rawWidthMils}x${rawHeightMils}",
-                        config.formattedDimensionsBadge(),
-                        minOf(rawWidthMils, rawHeightMils),
-                        maxOf(rawWidthMils, rawHeightMils)
-                    )
-                    val orientedMediaSize = if (rawWidthMils >= rawHeightMils) {
-                        baseSize.asLandscape()
-                    } else {
-                        baseSize.asPortrait()
-                    }
-
-                    val attributes = PrintAttributes.Builder()
-                        .setMediaSize(orientedMediaSize)
+                    // Use full continuous sheet in Portrait (e.g. 10" x 12") by default so
+                    // Portrait prints upright in the top 6" half and NEVER forces Landscape!
+                    val attrBuilder = PrintAttributes.Builder()
                         .setResolution(PrintAttributes.Resolution("kanta_300dpi", "300 DPI", 300, 300))
                         .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                         .setColorMode(PrintAttributes.COLOR_MODE_MONOCHROME)
-                        .build()
+
+                    when (config.orientation) {
+                        PrintOrientation.AUTO -> {
+                            // Standard Portrait default that lets user switch Portrait/Landscape freely in Print Dialog
+                            attrBuilder.setMediaSize(PrintAttributes.MediaSize.ISO_A4.asPortrait())
+                        }
+                        PrintOrientation.PORTRAIT -> {
+                            val wMils = config.widthMils.coerceAtLeast(4000)
+                            val fullHMils = config.fullSheetHeightMils.coerceAtLeast(wMils)
+                            val portraitSheet = PrintAttributes.MediaSize(
+                                "KANTA_FANFOLD_PORTRAIT_${wMils}x${fullHMils}",
+                                "${config.activeWidthInches.toInt()}x${config.fullSheetHeightInches.toInt()} Portrait",
+                                minOf(wMils, fullHMils),
+                                maxOf(wMils, fullHMils)
+                            ).asPortrait()
+                            attrBuilder.setMediaSize(portraitSheet)
+                        }
+                        PrintOrientation.LANDSCAPE -> {
+                            val wMils = config.widthMils.coerceAtLeast(4000)
+                            val hMils = config.heightMils.coerceAtLeast(3000)
+                            val landscapeSheet = PrintAttributes.MediaSize(
+                                "KANTA_FANFOLD_LANDSCAPE_${wMils}x${hMils}",
+                                config.formattedDimensionsBadge(),
+                                minOf(wMils, hMils),
+                                maxOf(wMils, hMils)
+                            ).asLandscape()
+                            attrBuilder.setMediaSize(landscapeSheet)
+                        }
+                    }
 
                     val printAdapter = webView.createPrintDocumentAdapter(jobName)
-                    printManager.print(jobName, printAdapter, attributes)
+                    printManager.print(jobName, printAdapter, attrBuilder.build())
                     activePrintWebView = null
                 }
             }

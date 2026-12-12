@@ -420,6 +420,7 @@ fun KantaParchiApp(
                                 config = printConfig,
                                 onSelectPreset = viewModel::setPaperPreset,
                                 onSelectUnit = viewModel::setPaperUnit,
+                                onSelectOrientation = viewModel::setPrintOrientation,
                                 onApplyCustomDimensions = viewModel::setCustomDimensions,
                                 onSelectMargin = viewModel::setMarginInches,
                                 onChangeFontSize = viewModel::setFontSizePt,

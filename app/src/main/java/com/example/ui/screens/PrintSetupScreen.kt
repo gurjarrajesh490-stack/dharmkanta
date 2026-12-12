@@ -60,6 +60,7 @@ import com.example.R
 import com.example.data.local.PaperPreset
 import com.example.data.local.PaperUnit
 import com.example.data.local.PrintCalibrationConfig
+import com.example.data.local.PrintOrientation
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalKantaExtraColors
 import java.util.Locale
@@ -69,12 +70,19 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 
 private val MARGIN_OPTIONS_IN = listOf(0.15, 0.25, 0.35, 0.50)
+private val FONT_SIZE_PRESETS = listOf(
+    12 to "Small (12pt)",
+    14 to "Medium (14pt)",
+    16 to "Large (16pt)",
+    18 to "XL (18pt)"
+)
 
 @Composable
 fun PrintSetupScreen(
     config: PrintCalibrationConfig,
     onSelectPreset: (PaperPreset) -> Unit,
     onSelectUnit: (PaperUnit) -> Unit,
+    onSelectOrientation: (PrintOrientation) -> Unit,
     onApplyCustomDimensions: (width: Double, height: Double, unit: PaperUnit) -> Unit,
     onSelectMargin: (Double) -> Unit,
     onChangeFontSize: (Int) -> Unit,
@@ -284,43 +292,92 @@ fun PrintSetupScreen(
                     }
                 }
 
-                // Monospaced Print Font Size Stepper
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "Dot-Matrix Print Font Size",
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                        Text(
-                            text = "Monospaced Courier output (${config.fontSizePt}pt)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = { onChangeFontSize(config.fontSizePt - 1) },
-                            enabled = config.fontSizePt > 9,
-                            modifier = Modifier.testTag("decrease_font_size_button")
-                        ) {
-                            Icon(Icons.Default.Remove, contentDescription = "Decrease font size")
+                // Print Orientation Selector (Fixes Portrait vs Landscape)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Print Orientation (Portrait / Landscape)",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = config.orientation.subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PrintOrientation.entries.forEach { orient ->
+                            FilterChip(
+                                selected = config.orientation == orient,
+                                onClick = { onSelectOrientation(orient) },
+                                label = {
+                                    Text(
+                                        when (orient) {
+                                            PrintOrientation.AUTO -> "Auto"
+                                            PrintOrientation.PORTRAIT -> "Portrait"
+                                            PrintOrientation.LANDSCAPE -> "Landscape"
+                                        }
+                                    )
+                                },
+                                modifier = Modifier.testTag("orientation_chip_${orient.name.lowercase()}")
+                            )
                         }
-                        Text(
-                            text = "${config.fontSizePt}pt",
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp)
-                        )
-                        IconButton(
-                            onClick = { onChangeFontSize(config.fontSizePt + 1) },
-                            enabled = config.fontSizePt < 14,
-                            modifier = Modifier.testTag("increase_font_size_button")
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = "Increase font size")
+                    }
+                }
+
+                // Clear Print Font Size Presets + Fine Stepper
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Print Font Size (Bold & Clear)",
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            Text(
+                                text = "Borderless dark bold print (${config.fontSizePt}pt)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(
+                                onClick = { onChangeFontSize(config.fontSizePt - 1) },
+                                enabled = config.fontSizePt > 11,
+                                modifier = Modifier.testTag("decrease_font_size_button")
+                            ) {
+                                Icon(Icons.Default.Remove, contentDescription = "Decrease font size")
+                            }
+                            Text(
+                                text = "${config.fontSizePt}pt",
+                                fontFamily = JetBrainsMonoFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 6.dp)
+                            )
+                            IconButton(
+                                onClick = { onChangeFontSize(config.fontSizePt + 1) },
+                                enabled = config.fontSizePt < 20,
+                                modifier = Modifier.testTag("increase_font_size_button")
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = "Increase font size")
+                            }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        FONT_SIZE_PRESETS.forEach { (pt, label) ->
+                            FilterChip(
+                                selected = config.fontSizePt == pt,
+                                onClick = { onChangeFontSize(pt) },
+                                label = { Text(label.substringBefore(" "), fontSize = 11.sp) },
+                                modifier = Modifier.testTag("font_preset_$pt")
+                            )
                         }
                     }
                 }

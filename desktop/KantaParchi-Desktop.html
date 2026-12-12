@@ -6,7 +6,7 @@
   <title>Kanta Parchi — Weighbridge Weight Slip Workstation</title>
   <link rel="icon" type="image/png" href="favicon-64.png" />
   <style id="dynamic-page-style">
-    @page { size: 10in 6in; margin: 0.25in; }
+    @page { margin: 0.25in; }
   </style>
   <style>
     :root {
@@ -220,13 +220,13 @@
     /* Live Fanfold Paper Preview */
     .fanfold-wrapper {
       background: var(--paper);
-      border: 1.5px solid var(--paper-edge);
+      border: 1px solid var(--paper-edge);
       border-radius: 10px 10px 0 0;
       display: grid;
       grid-template-columns: 20px 1fr 20px;
-      padding: 10px 4px;
-      font-family: 'Courier New', Courier, monospace;
-      color: #000;
+      padding: 12px 4px;
+      font-family: Arial, Helvetica, 'Segoe UI', sans-serif;
+      color: #000000;
     }
     .sprockets {
       display: flex;
@@ -243,23 +243,26 @@
       border: 1px solid #C9BFA4;
     }
     .receipt-box {
-      border: 1px dashed #222;
+      border: none;
       padding: 12px 14px;
-      font-size: 12px;
-      line-height: 1.38;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #000000;
     }
     .r-center { text-align: center; }
-    .r-company { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
-    .r-addr { font-size: 11px; color: #333; margin-top: 2px; }
-    .r-divider { border-top: 1.5px dashed #111; margin: 7px 0; }
-    .r-flex { display: flex; justify-content: space-between; gap: 8px; }
-    .r-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-    .r-table th, .r-table td { padding: 4px 4px; text-align: left; }
-    .r-table th { border-bottom: 1px dashed #444; font-size: 11px; }
-    .r-table .num { text-align: right; font-weight: 700; }
-    .r-net td { border-top: 1px dashed #222; font-size: 14px; font-weight: 700; padding-top: 6px; }
-    .r-sigs { display: flex; justify-content: space-between; margin-top: 18px; font-size: 11px; }
-    .r-sig-line { border-top: 1px solid #111; padding-top: 3px; min-width: 145px; text-align: center; }
+    .r-company { font-size: 19px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #000000; }
+    .r-addr { font-size: 12.5px; font-weight: 600; color: #000000; margin-top: 3px; }
+    .r-spacer { height: 10px; }
+    .r-flex { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .r-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .r-table th, .r-table td { padding: 5px 4px; text-align: left; border: none; color: #000000; }
+    .r-table th { font-size: 12px; font-weight: 800; text-transform: uppercase; padding-bottom: 6px; }
+    .r-table .num { text-align: right; font-family: 'Courier New', Consolas, monospace; font-weight: 800; font-size: 15px; white-space: nowrap; }
+    .r-net td { font-size: 16.5px; font-weight: 800; padding-top: 10px; border: none; }
+    .r-net .num { font-size: 17.5px; }
+    .r-sigs { display: flex; justify-content: space-between; margin-top: 20px; font-size: 12px; font-weight: 700; }
+    .r-sig-line { border: none; padding-top: 4px; min-width: 145px; text-align: center; }
     .cut-line {
       background: #FEE2E2;
       border-top: 2px dashed var(--cut);
@@ -334,7 +337,7 @@
       z-index: 99;
     }
 
-    /* STRICT HALF-PAGE CONTINUOUS FANFOLD PRINT MODE */
+    /* STRICT HALF-PAGE CONTINUOUS FANFOLD PRINT MODE (BORDERLESS, PORTRAIT & LANDSCAPE COMPATIBLE) */
     #print-area { display: none; }
     @media print {
       body * { visibility: hidden !important; }
@@ -345,12 +348,16 @@
         top: 0;
         left: 0;
         width: 100%;
-        background: #fff;
-        color: #000;
-        font-family: 'Courier New', Courier, monospace;
+        background: #FFFFFF;
+        color: #000000;
+        border: none !important;
+        font-family: Arial, Helvetica, 'Segoe UI', sans-serif;
+        font-weight: 600;
         overflow: hidden;
         page-break-after: avoid !important;
         break-inside: avoid !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       .no-print { display: none !important; }
     }
@@ -602,6 +609,14 @@
                 <option value="custom">Custom Width &amp; Height (Inches or mm)</option>
               </select>
             </div>
+            <div class="field full">
+              <label>Print Orientation (Portrait / Landscape)</label>
+              <select id="p-orientation" onchange="savePrintSettings()">
+                <option value="auto">Auto (Choose Portrait or Landscape in Print Dialog) [Recommended]</option>
+                <option value="portrait">Portrait (Upright — Top Half of Sheet)</option>
+                <option value="landscape">Landscape (Wide / Horizontal)</option>
+              </select>
+            </div>
             <div class="field">
               <label>Unit</label>
               <select id="p-unit" onchange="onUnitChange()">
@@ -626,9 +641,15 @@
               <label>Slip Half-Height (<span class="unit-lbl">in</span>)</label>
               <input id="p-height" type="number" step="0.1" value="6" onchange="savePrintSettings()" />
             </div>
-            <div class="field">
-              <label>Print Font Size (pt)</label>
-              <input id="p-fontsize" type="number" min="9" max="14" value="11" onchange="savePrintSettings()" />
+            <div class="field full">
+              <label>Print Font Size (Bold High-Contrast — Default 14 pt)</label>
+              <div class="dt-row">
+                <input id="p-fontsize" type="number" min="11" max="20" value="14" style="max-width:110px;" onchange="savePrintSettings()" />
+                <button type="button" class="chip" onclick="setFontSizePreset(12)">Small (12pt)</button>
+                <button type="button" class="chip" onclick="setFontSizePreset(14)">Medium (14pt)</button>
+                <button type="button" class="chip" onclick="setFontSizePreset(16)">Large (16pt)</button>
+                <button type="button" class="chip" onclick="setFontSizePreset(18)">XL (18pt)</button>
+              </div>
             </div>
           </div>
           <div class="btn-row">
@@ -642,14 +663,14 @@
           <div class="led-panel" style="display:block;">
             <div class="led-label">ENFORCED @PAGE CSS RULE</div>
             <div id="css-rule-display" style="font-family:Consolas,monospace; font-size:15px; color:#34D399; margin-top:6px;">
-              @page { size: 10in 6in; margin: 0.25in; }
+              @page { margin: 0.25in; }
             </div>
             <div id="mm-rule-display" style="font-family:Consolas,monospace; font-size:12px; color:#FBBF24; margin-top:6px;">
-              Top Half: 254mm × 152mm | Full Sheet: 10" × 12" Continuous Fanfold
+              Top Half: 254mm × 152mm | Full Sheet: 10" × 12" Continuous Fanfold | Borderless Bold Print
             </div>
           </div>
           <p style="font-size:13px; color:var(--muted); line-height:1.5;">
-            When printing from Windows Chrome/Edge on your continuous dot-matrix or laser printer, select <strong>Scale: 100% (Default)</strong> and <strong>Margins: None / Default</strong>. The strict <code>@page</code> rule constrains output strictly inside the top half so the paper tears cleanly at the 6-inch perforation mark.
+            With <strong>Orientation: Auto</strong>, clicking <strong>Portrait</strong> or <strong>Landscape</strong> in your Windows/Chrome/Edge Print Dialog works immediately without locking to Landscape. All outer/dashed border lines are removed and fonts use crisp bold black text confined cleanly to the top half of the continuous paper.
           </p>
         </div>
       </div>
@@ -668,7 +689,7 @@
     const state = {
       companies: [],
       slips: [],
-      printCfg: { preset: '10x6', unit: 'in', widthIn: 10, heightIn: 6, marginIn: 0.25, fontSizePt: 11, selectedCompanyId: null },
+      printCfg: { preset: '10x6', unit: 'in', widthIn: 10, heightIn: 6, marginIn: 0.25, fontSizePt: 14, orientation: 'auto', v2PrintUpgraded: true, selectedCompanyId: null },
       editingSlipId: null,
       rstManual: false,
       selectedHistorySlipId: null
@@ -721,7 +742,15 @@
       try { state.slips = JSON.parse(localStorage.getItem(STORAGE_SLIPS) || '[]'); } catch { state.slips = []; }
       try {
         const savedCfg = JSON.parse(localStorage.getItem(STORAGE_PRINT) || 'null');
-        if (savedCfg) Object.assign(state.printCfg, savedCfg);
+        if (savedCfg) {
+          Object.assign(state.printCfg, savedCfg);
+          if (!savedCfg.v2PrintUpgraded) {
+            state.printCfg.orientation = 'auto';
+            if (!savedCfg.fontSizePt || savedCfg.fontSizePt <= 11) state.printCfg.fontSizePt = 14;
+            state.printCfg.v2PrintUpgraded = true;
+          }
+          if (!state.printCfg.orientation) state.printCfg.orientation = 'auto';
+        }
       } catch {}
 
       if (!state.companies.length) {
@@ -767,19 +796,26 @@
     function applyDynamicPageCss() {
       const { w, h } = getActiveDimsIn();
       const m = Number(state.printCfg.marginIn) || 0.25;
+      const ori = state.printCfg.orientation || 'auto';
       const wMm = Math.round(w * 25.4);
       const hMm = Math.round(h * 25.4);
-      const rule = state.printCfg.unit === 'mm' && state.printCfg.preset === 'custom'
-        ? `@page { size: ${(w*25.4).toFixed(1)}mm ${(h*25.4).toFixed(1)}mm; margin: ${(m*25.4).toFixed(1)}mm; }`
-        : `@page { size: ${w}in ${h}in; margin: ${m}in; }`;
+      const mStr = (state.printCfg.unit === 'mm' && state.printCfg.preset === 'custom')
+        ? `${(m * 25.4).toFixed(1)}mm`
+        : `${m}in`;
+
+      let rule = `@page { margin: ${mStr}; }`;
+      if (ori === 'portrait') rule = `@page { size: portrait; margin: ${mStr}; }`;
+      if (ori === 'landscape') rule = `@page { size: landscape; margin: ${mStr}; }`;
+
+      const oriLabel = ori === 'portrait' ? 'PORTRAIT' : (ori === 'landscape' ? 'LANDSCAPE' : 'AUTO P/L');
 
       document.getElementById('dynamic-page-style').textContent = rule;
       document.getElementById('css-rule-display').textContent = rule;
       document.getElementById('mm-rule-display').textContent =
-        `Top Half: ${wMm}mm × ${hMm}mm | Full Sheet: ${w}" × ${(h*2).toFixed(1).replace(/\.0$/,'')}" Continuous Fanfold`;
-      document.getElementById('topbar-size-badge').textContent = `${w}" × ${h}" HALF`;
+        `Top Half: ${wMm}mm × ${hMm}mm | Full Sheet: ${w}" × ${(h*2).toFixed(1).replace(/\.0$/,'')}" | ${oriLabel} | Font ${state.printCfg.fontSizePt || 14}pt`;
+      document.getElementById('topbar-size-badge').textContent = `${w}" × ${h}" • ${oriLabel}`;
       document.getElementById('preview-dims-label').textContent =
-        `Top Half • ${w}" × ${h}" (${wMm}mm × ${hMm}mm) • Margin ${m}"`;
+        `Top Half • ${w}" × ${h}" (${wMm}mm × ${hMm}mm) • ${oriLabel} • ${state.printCfg.fontSizePt || 14}pt Bold`;
     }
 
     function switchTab(tabName, btnEl) {
@@ -886,66 +922,69 @@
     function buildSlipMarkup(slip, forPrint = false) {
       const { w, h } = getActiveDimsIn();
       const m = Number(state.printCfg.marginIn) || 0.25;
-      const fs = Number(state.printCfg.fontSizePt) || 11;
-      const usableH = Math.max(2.5, h - m * 2).toFixed(2);
+      const fs = Math.min(20, Math.max(11, Number(state.printCfg.fontSizePt) || 14));
+      const titlePt = fs + 6;
+      const wtPt = fs + 3;
+      const netPt = fs + 5;
+      const smallPt = Math.max(10, fs - 2);
+      const usableH = Math.max(3.5, h - m * 2).toFixed(2);
       const statusTag = slip.status === 'PENDING' ? ' [PENDING 1ST WT]' : '';
       const receiptInner = `
-        <div class="receipt-box" style="${forPrint ? `font-size:${fs}pt; height:${usableH}in; max-height:${usableH}in; display:flex; flex-direction:column; justify-content:space-between;` : ''}">
+        <div class="receipt-box" style="${forPrint ? `font-size:${fs}pt; max-height:${usableH}in; overflow:hidden; border:none; padding:0.08in 0.12in; color:#000000;` : 'border:none;'}">
           <div>
             <div class="r-center">
-              <div class="r-company" style="${forPrint ? `font-size:${fs+4}pt;` : ''}">${esc(slip.companyName)}</div>
-              <div class="r-addr">${esc(slip.companyAddress)}</div>
+              <div class="r-company" style="${forPrint ? `font-size:${titlePt}pt;` : ''}">${esc(slip.companyName)}</div>
+              <div class="r-addr" style="${forPrint ? `font-size:${smallPt}pt;` : ''}">${esc(slip.companyAddress)}</div>
             </div>
-            <div class="r-divider"></div>
-            <div class="r-flex" style="font-weight:700;">
+            <div class="r-spacer"></div>
+            <div class="r-flex" style="font-weight:800; ${forPrint ? `font-size:${fs}pt;` : ''}">
               <span>WEIGHBRIDGE SLIP (KANTA PARCHI)${statusTag}</span>
-              <span>RST NO: ${esc(slip.rstNo)}</span>
+              <span style="font-family:'Courier New',Consolas,monospace;">RST NO: ${esc(slip.rstNo)}</span>
             </div>
-            <div class="r-divider"></div>
-            <div class="r-flex">
+            <div class="r-spacer"></div>
+            <div class="r-flex" style="font-weight:700;">
               <span><strong>VEHICLE :</strong> ${esc(slip.vehicleNo || '---')}</span>
-              <span><strong>PARTY   :</strong> ${esc(slip.partyName || '---')}</span>
+              <span><strong>PARTY :</strong> ${esc(slip.partyName || '---')}</span>
             </div>
-            <div class="r-flex" style="margin-top:3px;">
-              <span><strong>MATERIAL:</strong> ${esc(slip.material || '---')}</span>
+            <div class="r-flex" style="margin-top:5px; font-weight:700;">
+              <span><strong>MATERIAL :</strong> ${esc(slip.material || '---')}</span>
               <span><strong>CHARGES :</strong> Rs. ${esc(slip.chargesRs)}</span>
             </div>
-            <div class="r-divider"></div>
+            <div class="r-spacer"></div>
             <table class="r-table">
               <thead>
                 <tr>
-                  <th style="width:26%;">PARTICULARS</th>
-                  <th style="width:28%; text-align:right;">WEIGHT (KG)</th>
-                  <th style="width:46%; padding-left:16px;">DATE &amp; TIME</th>
+                  <th style="width:26%; ${forPrint ? `font-size:${smallPt}pt;` : ''}">PARTICULARS</th>
+                  <th style="width:30%; text-align:right; ${forPrint ? `font-size:${smallPt}pt;` : ''}">WEIGHT (KG)</th>
+                  <th style="width:44%; padding-left:14px; ${forPrint ? `font-size:${smallPt}pt;` : ''}">DATE &amp; TIME</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>GROSS WEIGHT</td>
-                  <td class="num">${esc(fmtKg(slip.grossWeightKg))}</td>
-                  <td style="padding-left:16px;">${esc(slip.grossDateTime || '---')}</td>
+                  <td style="font-weight:700;">GROSS WEIGHT</td>
+                  <td class="num" style="${forPrint ? `font-size:${wtPt}pt;` : ''}">${esc(fmtKg(slip.grossWeightKg))}</td>
+                  <td style="padding-left:14px; font-weight:700; ${forPrint ? `font-size:${smallPt}pt;` : ''}">${esc(slip.grossDateTime || '---')}</td>
                 </tr>
                 <tr>
-                  <td>TARE WEIGHT</td>
-                  <td class="num">${esc(fmtKg(slip.tareWeightKg))}</td>
-                  <td style="padding-left:16px;">${esc(slip.tareDateTime || '---')}</td>
+                  <td style="font-weight:700;">TARE WEIGHT</td>
+                  <td class="num" style="${forPrint ? `font-size:${wtPt}pt;` : ''}">${esc(fmtKg(slip.tareWeightKg))}</td>
+                  <td style="padding-left:14px; font-weight:700; ${forPrint ? `font-size:${smallPt}pt;` : ''}">${esc(slip.tareDateTime || '---')}</td>
                 </tr>
                 <tr class="r-net">
-                  <td>NET WEIGHT</td>
-                  <td class="num">${esc(fmtKg(slip.netWeightKg))}</td>
-                  <td style="padding-left:16px; font-size:${forPrint ? fs : 12}pt;">${esc(fmtMt(slip.netWeightKg))}</td>
+                  <td style="${forPrint ? `font-size:${netPt}pt;` : ''}">NET WEIGHT</td>
+                  <td class="num" style="${forPrint ? `font-size:${netPt}pt;` : ''}">${esc(fmtKg(slip.netWeightKg))}</td>
+                  <td style="padding-left:14px; font-weight:700; ${forPrint ? `font-size:${smallPt}pt;` : ''}">${esc(fmtMt(slip.netWeightKg))}</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div>
-            <div class="r-divider"></div>
-            <div class="r-sigs">
+          <div style="margin-top:16px;">
+            <div class="r-sigs" style="${forPrint ? `font-size:${smallPt}pt;` : ''}">
               <div class="r-sig-line">Driver / Party Sign</div>
               <div class="r-sig-line">Weighbridge Operator</div>
             </div>
-            <div class="r-center" style="font-size:10.5px; margin-top:8px; border-top:1px dashed #666; padding-top:4px;">
-              Ph: ${esc(slip.companyPhones || 'N/A')} | Format: ${w}"×${h}" (${Math.round(w*25.4)}×${Math.round(h*25.4)}mm) | Verify weight before leaving
+            <div class="r-center" style="font-weight:700; font-size:${forPrint ? smallPt + 'pt' : '11.5px'}; margin-top:10px; border:none;">
+              Ph: ${esc(slip.companyPhones || 'N/A')} &nbsp;|&nbsp; Please verify weight before leaving
             </div>
           </div>
         </div>`;
@@ -959,7 +998,7 @@
           ${receiptInner}
           <div class="sprockets">${holes}</div>
         </div>
-        <div class="cut-line">✂ ${w}" × ${h}" HALF-PAGE PERFORATION / TEAR LINE (${Math.round(w*25.4)}mm × ${Math.round(h*25.4)}mm • MARGIN ${m}")</div>
+        <div class="cut-line">✂ ${w}" × ${h}" HALF-PAGE PERFORATION / TEAR LINE (${Math.round(w*25.4)}mm × ${Math.round(h*25.4)}mm • BORDERLESS • ${fs}pt BOLD)</div>
         <div class="bottom-half-blank">BOTTOM HALF OF ${w}" × ${(h*2).toFixed(1).replace(/\.0$/,'')}" SHEET — STRICTLY BLANK (NO OVERFLOW)</div>`;
     }
 
@@ -1325,9 +1364,10 @@
     // PRINT CALIBRATION
     function syncPrintControls() {
       document.getElementById('p-preset').value = state.printCfg.preset;
+      document.getElementById('p-orientation').value = state.printCfg.orientation || 'auto';
       document.getElementById('p-unit').value = state.printCfg.unit;
       document.getElementById('p-margin').value = String(state.printCfg.marginIn);
-      document.getElementById('p-fontsize').value = state.printCfg.fontSizePt;
+      document.getElementById('p-fontsize').value = state.printCfg.fontSizePt || 14;
       const { w, h } = getActiveDimsIn();
       const mult = state.printCfg.unit === 'mm' ? 25.4 : 1;
       document.getElementById('p-width').value = (w * mult).toFixed(state.printCfg.unit === 'mm' ? 0 : 2).replace(/\.00$/, '');
@@ -1337,6 +1377,11 @@
       document.getElementById('p-width').disabled = !isCustom;
       document.getElementById('p-height').disabled = !isCustom;
       applyDynamicPageCss();
+    }
+
+    function setFontSizePreset(pt) {
+      document.getElementById('p-fontsize').value = pt;
+      savePrintSettings(true);
     }
 
     function onPresetChange() {
@@ -1356,9 +1401,11 @@
 
     function savePrintSettings(toast = false) {
       state.printCfg.preset = document.getElementById('p-preset').value;
+      state.printCfg.orientation = document.getElementById('p-orientation').value || 'auto';
       state.printCfg.unit = document.getElementById('p-unit').value;
       state.printCfg.marginIn = Number(document.getElementById('p-margin').value) || 0.25;
-      state.printCfg.fontSizePt = Number(document.getElementById('p-fontsize').value) || 11;
+      state.printCfg.fontSizePt = Math.min(20, Math.max(11, Number(document.getElementById('p-fontsize').value) || 14));
+      state.printCfg.v2PrintUpgraded = true;
       if (state.printCfg.preset === 'custom') {
         const rawW = Number(document.getElementById('p-width').value) || 10;
         const rawH = Number(document.getElementById('p-height').value) || 6;

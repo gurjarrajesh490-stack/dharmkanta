@@ -2,6 +2,8 @@ package com.example
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.local.PrintCalibrationConfig
+import com.example.data.local.PrintOrientation
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,9 +22,10 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `default print calibration emits exact 10in 6in half page css rule`() {
-    val config = com.example.data.local.PrintCalibrationConfig()
-    assertEquals("@page { size: 10in 6in; margin: 0.25in; }", config.cssPageRule())
+  fun `default print calibration unlocks portrait and landscape`() {
+    val config = PrintCalibrationConfig()
+    assertEquals(PrintOrientation.AUTO, config.orientation)
+    assertEquals("@page { margin: 0.25in; }", config.cssPageRule())
     assertEquals(10000, config.widthMils)
     assertEquals(6000, config.heightMils)
   }
