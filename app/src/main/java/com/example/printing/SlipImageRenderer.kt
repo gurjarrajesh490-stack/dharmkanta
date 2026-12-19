@@ -4,9 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Typeface
-import com.example.data.local.PrintInkShade
 import com.example.data.local.WeighbridgeSlipEntity
 import com.example.util.SlipDateTimeUtils
 import java.io.File
@@ -19,37 +19,30 @@ import java.util.Locale
  */
 object SlipImageRenderer {
 
-    fun renderSlipToPngFile(
-        context: Context,
-        slip: WeighbridgeSlipEntity,
-        inkShade: PrintInkShade = PrintInkShade.SOFT
-    ): File {
+    fun renderSlipToPngFile(context: Context, slip: WeighbridgeSlipEntity): File {
         val widthPx = 1120
         val padX = 56f
         val padTop = 52f
         val padBottom = 48f
-        val inkColorInt = Color.parseColor(inkShade.hexColor)
-        val dashColorInt = Color.parseColor(inkShade.dashHexColor)
 
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = inkColorInt
+            color = Color.parseColor("#111111")
             typeface = Typeface.MONOSPACE
             textSize = 36f
-            letterSpacing = 0.12f
+            letterSpacing = 0.10f
             textAlign = Paint.Align.CENTER
         }
         val addrPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = inkColorInt
+            color = Color.parseColor("#111111")
             typeface = Typeface.MONOSPACE
             textSize = 25f
-            letterSpacing = 0.04f
+            letterSpacing = 0.03f
             textAlign = Paint.Align.CENTER
         }
         val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = inkColorInt
+            color = Color.parseColor("#111111")
             typeface = Typeface.MONOSPACE
             textSize = 27f
-            letterSpacing = 0.02f
             textAlign = Paint.Align.LEFT
         }
         val bodyRightPaint = Paint(bodyPaint).apply {
@@ -58,11 +51,11 @@ object SlipImageRenderer {
         val footerPaint = Paint(bodyPaint).apply {
             textAlign = Paint.Align.CENTER
         }
-        val dashTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = dashColorInt
-            typeface = Typeface.MONOSPACE
-            textSize = 25f
-            textAlign = Paint.Align.LEFT
+        val dashPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#222222")
+            style = Paint.Style.STROKE
+            strokeWidth = 2.2f
+            pathEffect = DashPathEffect(floatArrayOf(14f, 8f), 0f)
         }
 
         val addrLines = slip.companyAddress
@@ -72,12 +65,12 @@ object SlipImageRenderer {
             .filter { it.isNotBlank() }
 
         val phoneText = slip.companyPhones.trim()
-        val lineGap = 46f
+        val lineGap = 44f
         val dashGap = 24f
 
         // Compute exact tight height so image ends cleanly right after the phone line
-        var totalHeight = padTop + 44f // company name
-        totalHeight += addrLines.size * 36f
+        var totalHeight = padTop + 42f // company name
+        totalHeight += addrLines.size * 34f
         totalHeight += dashGap * 2f // dash 1
         totalHeight += lineGap * 2f // RST/Vehicle + Party/Material
         totalHeight += dashGap * 2f // dash 2
@@ -96,15 +89,12 @@ object SlipImageRenderer {
 
         val centerX = widthPx / 2f
         val rightX = widthPx - padX
-        val usableWidth = rightX - padX
-        val singleDashW = dashTextPaint.measureText("-").coerceAtLeast(1f)
-        val asciiDashLine = "-".repeat((usableWidth / singleDashW).toInt().coerceAtLeast(20))
         var y = padTop + 30f
 
         fun drawDash() {
-            y += dashGap * 0.65f
-            canvas.drawText(asciiDashLine, padX, y, dashTextPaint)
-            y += dashGap * 1.35f
+            y += dashGap * 0.45f
+            canvas.drawLine(padX, y, rightX, y, dashPaint)
+            y += dashGap * 1.55f
         }
 
         // 1. Company Header
@@ -114,16 +104,16 @@ object SlipImageRenderer {
             y,
             titlePaint
         )
-        y += 40f
+        y += 38f
         addrLines.forEach { line ->
             canvas.drawText(line, centerX, y, addrPaint)
-            y += 36f
+            y += 34f
         }
 
         drawDash()
 
         // 2. Two-Column Metadata (RST / Vehicle & Party / Material)
-        val col2X = padX + usableWidth * 0.52f
+        val col2X = padX + (rightX - padX) * 0.52f
         val rstVal = slip.rstNo.ifBlank { "---" }
         val vehVal = slip.vehicleNo.uppercase(Locale.US).ifBlank { "---" }
         val partyVal = slip.partyName.uppercase(Locale.US).ifBlank { "---" }
@@ -139,12 +129,12 @@ object SlipImageRenderer {
 
         drawDash()
 
-        // 3. Weights (Gross, Tare, Net with Date & 24-hr Time)
+        // 3. Weights (Gross, Tare, Net with Date & Time)
         val (grossDate, grossTime) = SlipDateTimeUtils.splitDateAndTime(slip.grossDateTime)
         val (tareDate, tareTime) = SlipDateTimeUtils.splitDateAndTime(slip.tareDateTime)
-        val wtRightX = padX + 355f
-        val dateX = padX + 425f
-        val timeX = padX + 790f
+        val wtRightX = padX + 360f
+        val dateX = padX + 410f
+        val timeX = padX + 770f
 
         fun drawWeightRow(label: String, weightKg: Long?, dateStr: String, timeStr: String) {
             canvas.drawText(String.format(Locale.US, "%-5s :", label), padX, y, bodyPaint)

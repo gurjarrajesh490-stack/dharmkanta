@@ -180,8 +180,7 @@ fun FanfoldPaperSheet(
 ) {
     val extraColors = LocalKantaExtraColors.current
     val monoFont = JetBrainsMonoFontFamily
-    val ink = Color(android.graphics.Color.parseColor(config.inkShade.hexColor))
-    val dashInk = Color(android.graphics.Color.parseColor(config.inkShade.dashHexColor))
+    val ink = extraColors.fanfoldInk
     val (grossDate, grossTime) = SlipDateTimeUtils.splitDateAndTime(slip.grossDateTime)
     val (tareDate, tareTime) = SlipDateTimeUtils.splitDateAndTime(slip.tareDateTime)
 
@@ -232,7 +231,7 @@ fun FanfoldPaperSheet(
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
-                ClassicDashedLine(color = dashInk)
+                ClassicDashedLine(color = ink)
                 Spacer(modifier = Modifier.height(4.dp))
 
                 // 2-Column Metadata: RST No. / Vehicle No. & Party name / MATERIAL
@@ -252,7 +251,7 @@ fun FanfoldPaperSheet(
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
-                ClassicDashedLine(color = dashInk)
+                ClassicDashedLine(color = ink)
                 Spacer(modifier = Modifier.height(4.dp))
 
                 // Gross / Tare / Net with Date & Time
@@ -279,7 +278,7 @@ fun FanfoldPaperSheet(
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
-                ClassicDashedLine(color = dashInk)
+                ClassicDashedLine(color = ink)
                 Spacer(modifier = Modifier.height(4.dp))
 
                 // Charges Row
@@ -292,7 +291,7 @@ fun FanfoldPaperSheet(
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
-                ClassicDashedLine(color = dashInk)
+                ClassicDashedLine(color = ink)
 
                 if (slip.companyPhones.isNotBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
@@ -323,19 +322,19 @@ fun FanfoldPaperSheet(
 
 @Composable
 private fun ClassicDashedLine(color: Color) {
-    Text(
-        text = "-".repeat(96),
-        fontFamily = JetBrainsMonoFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 9.sp,
-        lineHeight = 10.sp,
-        letterSpacing = 0.sp,
-        color = color,
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Clip,
-        modifier = Modifier.fillMaxWidth()
-    )
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+    ) {
+        drawLine(
+            color = color.copy(alpha = 0.75f),
+            start = Offset(0f, 0f),
+            end = Offset(size.width, 0f),
+            strokeWidth = 1.5f,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 5f), 0f)
+        )
+    }
 }
 
 @Composable

@@ -226,7 +226,7 @@
       grid-template-columns: 20px 1fr 20px;
       padding: 10px 4px;
       font-family: 'Courier New', Courier, monospace;
-      color: #484848;
+      color: #111111;
     }
     .sprockets {
       display: flex;
@@ -248,24 +248,23 @@
       font-family: 'Courier New', Courier, monospace;
       font-size: 13px;
       font-weight: 400;
-      letter-spacing: 0.35px;
-      line-height: 1.48;
-      color: #484848;
+      line-height: 1.38;
+      color: #111111;
     }
     .r-center { text-align: center; }
-    .r-company { font-size: 16px; font-weight: 400; text-transform: uppercase; letter-spacing: 2.0px; color: inherit; }
-    .r-addr { font-size: 12px; font-weight: 400; letter-spacing: 0.5px; color: inherit; margin-top: 2px; text-transform: uppercase; }
-    .r-dash { width: 100%; border: none; overflow: hidden; white-space: nowrap; font-weight: 400; letter-spacing: 0; line-height: 1; margin: 4px 0; color: #5A5A5A; }
+    .r-company { font-size: 16px; font-weight: 400; text-transform: uppercase; letter-spacing: 1.5px; color: #111111; }
+    .r-addr { font-size: 12px; font-weight: 400; letter-spacing: 0.4px; color: #111111; margin-top: 2px; text-transform: uppercase; }
+    .r-dash { width: 100%; border: none; border-top: 1px dashed #222222; margin: 5px 0; height: 0; }
     .r-flex { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .r-table { width: 100%; border-collapse: collapse; border: none; }
-    .r-table td { padding: 2px 2px; text-align: left; border: none; font-weight: 400; color: inherit; white-space: nowrap; vertical-align: top; }
+    .r-table td { padding: 1.5px 2px; text-align: left; border: none; font-weight: 400; color: #111111; white-space: nowrap; vertical-align: top; }
     .r-table .meta-lbl { width: 18%; }
     .r-table .meta-col { width: 2%; }
     .r-table .meta-val { width: 30%; white-space: normal; }
     .r-table .wt-lbl { width: 10%; }
     .r-table .wt-col { width: 2%; }
-    .r-table .wt-val { width: 21%; text-align: right; padding-right: 22px; }
-    .r-table .wt-date { width: 39%; padding-left: 6px; }
+    .r-table .wt-val { width: 22%; text-align: right; padding-right: 14px; }
+    .r-table .wt-date { width: 38%; }
     .r-table .wt-time { width: 28%; }
     .r-phone { text-align: center; padding-top: 2px; padding-bottom: 0; margin-bottom: 0; font-weight: 400; }
     .cut-line {
@@ -362,7 +361,7 @@
         width: 100%;
         height: auto !important;
         background: #FFFFFF;
-        color: #484848;
+        color: #111111;
         border: none !important;
         font-family: 'Courier New', Courier, monospace;
         font-weight: 400;
@@ -671,14 +670,6 @@
                 <button type="button" class="chip" onclick="setFontSizePreset(15)">15pt</button>
               </div>
             </div>
-            <div class="field full">
-              <label>Print Darkness / Ink Shade</label>
-              <select id="p-shade" onchange="savePrintSettings()">
-                <option value="light">Light Ribbon (Very soft airy dot-matrix look)</option>
-                <option value="soft" selected>Soft (Default — Matches classic 16.11.02 light tone)</option>
-                <option value="dark">Normal Dark (Darker crisp text for faint ribbons)</option>
-              </select>
-            </div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="savePrintSettings(true)">Apply Calibration</button>
@@ -714,24 +705,14 @@
     const STORAGE_SLIPS = 'kanta_parchi_slips_v1';
     const STORAGE_PRINT = 'kanta_parchi_print_v1';
 
-    const INK_SHADES = {
-      light: { label: 'Light', color: '#6E6E6E', dash: '#7C7C7C' },
-      soft:  { label: 'Soft',  color: '#484848', dash: '#5A5A5A' },
-      dark:  { label: 'Dark',  color: '#1F1F1F', dash: '#333333' }
-    };
-
     const state = {
       companies: [],
       slips: [],
-      printCfg: { preset: '10x6', unit: 'in', widthIn: 10, heightIn: 6, marginIn: 0.25, fontSizePt: 13, orientation: 'auto', inkShade: 'soft', v3ClassicPrintUpgraded: true, v4SoftInkUpgraded: true, selectedCompanyId: null },
+      printCfg: { preset: '10x6', unit: 'in', widthIn: 10, heightIn: 6, marginIn: 0.25, fontSizePt: 13, orientation: 'auto', v3ClassicPrintUpgraded: true, selectedCompanyId: null },
       editingSlipId: null,
       rstManual: false,
       selectedHistorySlipId: null
     };
-
-    function getInkShade() {
-      return INK_SHADES[state.printCfg.inkShade] || INK_SHADES.soft;
-    }
 
     function esc(s) {
       return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -787,12 +768,7 @@
             state.printCfg.fontSizePt = 13;
             state.printCfg.v3ClassicPrintUpgraded = true;
           }
-          if (!savedCfg.v4SoftInkUpgraded) {
-            state.printCfg.inkShade = 'soft';
-            state.printCfg.v4SoftInkUpgraded = true;
-          }
           if (!state.printCfg.orientation) state.printCfg.orientation = 'auto';
-          if (!INK_SHADES[state.printCfg.inkShade]) state.printCfg.inkShade = 'soft';
         }
       } catch {}
 
@@ -855,14 +831,13 @@
         : (ori === 'landscape' ? 'LANDSCAPE'
         : (ori === 'compact_stop' ? 'NEXT-LINE STOP' : 'AUTO P/L'));
 
-      const shadeInfo = getInkShade();
       document.getElementById('dynamic-page-style').textContent = rule;
       document.getElementById('css-rule-display').textContent = rule;
       document.getElementById('mm-rule-display').textContent =
-        `Classic Regular Monospace • ${oriLabel} • ${shadeInfo.label} Ink • Font ${state.printCfg.fontSizePt || 13}pt • Zero Bottom Gap`;
+        `Classic Regular Monospace • ${oriLabel} • Font ${state.printCfg.fontSizePt || 13}pt • Zero Bottom Gap`;
       document.getElementById('topbar-size-badge').textContent = `${w}" × ${h}" • ${oriLabel}`;
       document.getElementById('preview-dims-label').textContent =
-        `Classic Dot-Matrix Format • ${oriLabel} • ${shadeInfo.label} Ink • ${state.printCfg.fontSizePt || 13}pt`;
+        `Classic Dot-Matrix Format • ${oriLabel} • ${state.printCfg.fontSizePt || 13}pt Regular Mono`;
     }
 
     function switchTab(tabName, btnEl) {
@@ -966,17 +941,6 @@
       };
     }
 
-    function to24HourTime(rawTime) {
-      const m = String(rawTime || '').trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([APap][Mm])?$/);
-      if (!m) return String(rawTime || '').trim();
-      let hour = parseInt(m[1], 10);
-      const minute = m[2];
-      const ap = (m[3] || '').toUpperCase();
-      if (ap === 'AM' && hour === 12) hour = 0;
-      else if (ap === 'PM' && hour < 12) hour += 12;
-      return `${String(Math.min(23, Math.max(0, hour))).padStart(2, '0')}:${minute}`;
-    }
-
     function splitDtParts(dtStr) {
       const t = String(dtStr || '').trim();
       if (!t) return { date: '', time: '' };
@@ -984,7 +948,7 @@
       if (idx > 0) {
         return {
           date: t.slice(0, idx).replace(/-/g, '/'),
-          time: to24HourTime(t.slice(idx + 1).trim())
+          time: t.slice(idx + 1).trim().replace(/^0/, '')
         };
       }
       return { date: t.replace(/-/g, '/'), time: '' };
@@ -998,10 +962,8 @@
     function buildSlipMarkup(slip, forPrint = false) {
       const { w, h } = getActiveDimsIn();
       const fs = Math.min(16, Math.max(10, Number(state.printCfg.fontSizePt) || 13));
-      const shadeInfo = getInkShade();
       const titlePt = fs + 2;
       const addrPt = Math.max(10, fs - 1);
-      const asciiDash = '-'.repeat(120);
       const gDt = splitDtParts(slip.grossDateTime);
       const tDt = splitDtParts(slip.tareDateTime);
       const addrHtml = String(slip.companyAddress || '')
@@ -1013,15 +975,14 @@
       const phone = String(slip.companyPhones || '').trim();
       const chg = Number(slip.chargesRs || 0);
       const chgStr = Number.isInteger(chg) ? String(chg) : chg.toFixed(2);
-      const dashEl = `<div class="r-dash" style="color:${shadeInfo.dash};">${asciiDash}</div>`;
 
       const receiptInner = `
-        <div class="receipt-box" style="color:${shadeInfo.color}; ${forPrint ? `font-size:${fs}pt; padding:2px 0 0 0; margin:0; border:none; height:auto;` : 'border:none;'}">
+        <div class="receipt-box" style="${forPrint ? `font-size:${fs}pt; padding:2px 0 0 0; margin:0; border:none; height:auto;` : 'border:none;'}">
           <div class="r-center">
             <div class="r-company" style="${forPrint ? `font-size:${titlePt}pt;` : ''}">${esc(String(slip.companyName || '').toUpperCase())}</div>
             ${addrHtml ? `<div class="r-addr" style="${forPrint ? `font-size:${addrPt}pt;` : ''}">${addrHtml}</div>` : ''}
           </div>
-          ${dashEl}
+          <div class="r-dash"></div>
           <table class="r-table">
             <tr>
               <td class="meta-lbl">RST No.</td>
@@ -1040,7 +1001,7 @@
               <td class="meta-val">${esc(String(slip.material || '---').toUpperCase())}</td>
             </tr>
           </table>
-          ${dashEl}
+          <div class="r-dash"></div>
           <table class="r-table">
             <tr>
               <td class="wt-lbl">Gross</td>
@@ -1064,7 +1025,7 @@
               <td class="wt-time"></td>
             </tr>
           </table>
-          ${dashEl}
+          <div class="r-dash"></div>
           <table class="r-table">
             <tr>
               <td class="meta-lbl">Charges</td>
@@ -1072,7 +1033,7 @@
               <td>Rs &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${esc(chgStr)}</td>
             </tr>
           </table>
-          ${dashEl}
+          <div class="r-dash"></div>
           ${phone ? `<div class="r-phone">Ph : ${esc(phone)}</div>` : ''}
         </div>`;
 
@@ -1137,12 +1098,11 @@
     }
 
     function renderKantaParchiCanvas(slip) {
-      const shadeInfo = getInkShade();
       const W = 1120;
       const padX = 56;
       const padTop = 52;
       const padBottom = 48;
-      const lineGap = 46;
+      const lineGap = 44;
       const dashGap = 24;
 
       const addrLines = String(slip.companyAddress || '')
@@ -1152,7 +1112,7 @@
         .filter(Boolean);
       const phone = String(slip.companyPhones || '').trim();
 
-      let totalH = padTop + 44 + addrLines.length * 36 + dashGap * 2 + lineGap * 2 + dashGap * 2 + lineGap * 3 + dashGap * 2 + lineGap + dashGap * 2 + (phone ? 38 : 0) + padBottom;
+      let totalH = padTop + 42 + addrLines.length * 34 + dashGap * 2 + lineGap * 2 + dashGap * 2 + lineGap * 3 + dashGap * 2 + lineGap + dashGap * 2 + (phone ? 38 : 0) + padBottom;
 
       const canvas = document.createElement('canvas');
       canvas.width = W;
@@ -1163,41 +1123,39 @@
 
       const centerX = W / 2;
       const rightX = W - padX;
-      const usableW = rightX - padX;
-      ctx.font = '400 25px "Courier New", Courier, monospace';
-      const dashW = Math.max(1, ctx.measureText('-').width);
-      const asciiDashLine = '-'.repeat(Math.max(20, Math.floor(usableW / dashW)));
       let y = padTop + 30;
 
       const drawDash = () => {
-        y += dashGap * 0.65;
+        y += dashGap * 0.45;
         ctx.save();
-        ctx.fillStyle = shadeInfo.dash;
-        ctx.textAlign = 'left';
-        ctx.font = '400 25px "Courier New", Courier, monospace';
-        ctx.fillText(asciiDashLine, padX, y);
+        ctx.strokeStyle = '#222222';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([14, 8]);
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(rightX, y);
+        ctx.stroke();
         ctx.restore();
-        y += dashGap * 1.35;
+        y += dashGap * 1.55;
       };
 
-      ctx.fillStyle = shadeInfo.color;
+      ctx.fillStyle = '#111111';
       ctx.textAlign = 'center';
       ctx.font = '400 34px "Courier New", Courier, monospace';
       ctx.fillText(String(slip.companyName || 'WEIGHBRIDGE SLIP').toUpperCase(), centerX, y);
-      y += 40;
+      y += 38;
 
       ctx.font = '400 24px "Courier New", Courier, monospace';
       addrLines.forEach(line => {
         ctx.fillText(line, centerX, y);
-        y += 36;
+        y += 34;
       });
 
       drawDash();
 
-      ctx.fillStyle = shadeInfo.color;
       ctx.textAlign = 'left';
       ctx.font = '400 26px "Courier New", Courier, monospace';
-      const col2X = padX + usableW * 0.52;
+      const col2X = padX + (rightX - padX) * 0.52;
       ctx.fillText(`RST No.    : ${slip.rstNo || '---'}`, padX, y);
       ctx.fillText(`Vehicle No.: ${String(slip.vehicleNo || '---').toUpperCase()}`, col2X, y);
       y += lineGap;
@@ -1209,12 +1167,11 @@
 
       const gDt = splitDtParts(slip.grossDateTime);
       const tDt = splitDtParts(slip.tareDateTime);
-      const wtRightX = padX + 355;
-      const dateX = padX + 425;
-      const timeX = padX + 790;
+      const wtRightX = padX + 360;
+      const dateX = padX + 410;
+      const timeX = padX + 770;
 
       const drawWt = (lbl, kg, d, t) => {
-        ctx.fillStyle = shadeInfo.color;
         ctx.textAlign = 'left';
         ctx.fillText(lbl.padEnd(5, ' ') + ' :', padX, y);
         ctx.textAlign = 'right';
@@ -1655,8 +1612,6 @@
       document.getElementById('p-unit').value = state.printCfg.unit;
       document.getElementById('p-margin').value = String(state.printCfg.marginIn);
       document.getElementById('p-fontsize').value = state.printCfg.fontSizePt || 13;
-      const shadeEl = document.getElementById('p-shade');
-      if (shadeEl) shadeEl.value = INK_SHADES[state.printCfg.inkShade] ? state.printCfg.inkShade : 'soft';
       const { w, h } = getActiveDimsIn();
       const mult = state.printCfg.unit === 'mm' ? 25.4 : 1;
       document.getElementById('p-width').value = (w * mult).toFixed(state.printCfg.unit === 'mm' ? 0 : 2).replace(/\.00$/, '');
@@ -1694,10 +1649,7 @@
       state.printCfg.unit = document.getElementById('p-unit').value;
       state.printCfg.marginIn = Number(document.getElementById('p-margin').value) || 0.25;
       state.printCfg.fontSizePt = Math.min(16, Math.max(10, Number(document.getElementById('p-fontsize').value) || 13));
-      const shadeEl = document.getElementById('p-shade');
-      state.printCfg.inkShade = (shadeEl && INK_SHADES[shadeEl.value]) ? shadeEl.value : 'soft';
       state.printCfg.v3ClassicPrintUpgraded = true;
-      state.printCfg.v4SoftInkUpgraded = true;
       if (state.printCfg.preset === 'custom') {
         const rawW = Number(document.getElementById('p-width').value) || 10;
         const rawH = Number(document.getElementById('p-height').value) || 6;

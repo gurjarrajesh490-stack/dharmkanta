@@ -142,15 +142,15 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.${{ github.run_number }}
-          name: Kanta Parchi v1.4.${{ github.run_number }} (APK + AAB + Desktop)
+          tag_name: v1.3.${{ github.run_number }}
+          name: Kanta Parchi v1.3.${{ github.run_number }} (APK + AAB + Desktop)
           make_latest: true
           body: |
-            ### Direct App Downloads — Kanta Parchi v1.4
+            ### Direct App Downloads — Kanta Parchi v1.3
             - **Android Release APK (`KantaParchi-Release.apk`)**: Install directly on Android phones, tablets, and ChromeOS.
             - **Google Play Bundle (`KantaParchi-Release.aab`)**: Upload directly to Google Play Console.
             - **Desktop App (`KantaParchi-Desktop-App.zip`)**: Extract and double-click `Launch-KantaParchi-Windows.bat` (or drag `.txt` slips onto `Print-DotMatrix-NextLine.bat` for TVS/Epson exact next-line stop).
-            - **What's New in v1.4**: Matched the lighter classic dot-matrix look (softer default `#484848` ink shade + 1-tap **Light / Soft / Dark** selector), literal `----` ASCII dashed lines, 24-hour `HH:mm` time format, and cleaner spacing between weight and date on both Android and Desktop.
+            - **What's New in v1.3**: 1-tap **Share Parchi** shares ONLY the clean classic Kanta Parchi slip as a crisp PNG image (no extra UI, borders, or banners) on both Android and Desktop.
           files: |
             release-downloads/KantaParchi-Release.apk
             release-downloads/KantaParchi-Release.aab

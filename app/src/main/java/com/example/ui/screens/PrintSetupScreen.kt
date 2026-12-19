@@ -60,7 +60,6 @@ import com.example.R
 import com.example.data.local.PaperPreset
 import com.example.data.local.PaperUnit
 import com.example.data.local.PrintCalibrationConfig
-import com.example.data.local.PrintInkShade
 import com.example.data.local.PrintOrientation
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalKantaExtraColors
@@ -85,7 +84,6 @@ fun PrintSetupScreen(
     onSelectPreset: (PaperPreset) -> Unit,
     onSelectUnit: (PaperUnit) -> Unit,
     onSelectOrientation: (PrintOrientation) -> Unit,
-    onSelectInkShade: (PrintInkShade) -> Unit,
     onApplyCustomDimensions: (width: Double, height: Double, unit: PaperUnit) -> Unit,
     onSelectMargin: (Double) -> Unit,
     onChangeFontSize: (Int) -> Unit,
@@ -393,34 +391,6 @@ fun PrintSetupScreen(
                                 onClick = { onChangeFontSize(pt) },
                                 label = { Text(label, fontSize = 11.sp) },
                                 modifier = Modifier.testTag("font_preset_$pt")
-                            )
-                        }
-                    }
-                }
-
-                // Print Darkness / Ink Shade (Light / Soft / Dark)
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "Print Darkness / Ink Shade",
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    Text(
-                        text = config.inkShade.subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        PrintInkShade.entries.forEach { shade ->
-                            FilterChip(
-                                selected = config.inkShade == shade,
-                                onClick = { onSelectInkShade(shade) },
-                                label = { Text(shade.shortLabel) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("ink_shade_chip_${shade.name.lowercase()}")
                             )
                         }
                     }

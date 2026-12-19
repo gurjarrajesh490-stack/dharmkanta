@@ -2,7 +2,6 @@ package com.example
 
 import com.example.data.local.PaperPreset
 import com.example.data.local.PrintCalibrationConfig
-import com.example.data.local.PrintInkShade
 import com.example.data.local.PrintOrientation
 import com.example.data.local.SlipStatus
 import com.example.data.local.WeighbridgeSlipEntity
@@ -20,7 +19,6 @@ class ExampleUnitTest {
   fun defaultPrintCalibrationUsesCrispRegularFontAndZeroBottomMargin() {
     val config = PrintCalibrationConfig()
     assertEquals(PrintOrientation.AUTO, config.orientation)
-    assertEquals(PrintInkShade.SOFT, config.inkShade)
     assertEquals(13, config.fontSizePt)
     assertEquals("@page { margin: 0.15in 0.25in 0in 0.25in; }", config.cssPageRule())
     assertEquals(10000, config.widthMils)
@@ -73,32 +71,15 @@ class ExampleUnitTest {
     assertTrue(html.contains("font-weight: 400;"))
     assertTrue(html.contains("font-size: 13pt;"))
     assertTrue(html.contains("class=\"dash-line\""))
-    assertTrue(html.contains("--------------------"))
-    assertTrue(html.contains("color: #484848;"))
-    assertFalse(html.contains("#111111"))
-    assertFalse(html.contains("border-top: 1px dashed"))
     assertTrue(html.contains("74000 Kg"))
     assertTrue(html.contains("Date: 12/12/2026"))
-    assertTrue(html.contains("Time: 06:09"))
     assertTrue(html.contains("Ph : 7791078814,9636864594"))
     assertFalse(html.contains("font-weight: 800"))
     assertFalse(html.contains("Weighbridge Operator"))
 
-    val (d1, t1) = SlipDateTimeUtils.splitDateAndTime("12-12-2026 06:09 AM")
-    assertEquals("12/12/2026", d1)
-    assertEquals("06:09", t1)
-
-    val (d2, t2) = SlipDateTimeUtils.splitDateAndTime("19-12-2026 04:17 PM")
-    assertEquals("19/12/2026", d2)
-    assertEquals("16:17", t2)
-
-    val (d3, t3) = SlipDateTimeUtils.splitDateAndTime("19-12-2026 12:05 AM")
-    assertEquals("19/12/2026", d3)
-    assertEquals("00:05", t3)
-
-    val (d4, t4) = SlipDateTimeUtils.splitDateAndTime("19-12-2026 12:30 PM")
-    assertEquals("19/12/2026", d4)
-    assertEquals("12:30", t4)
+    val (d, t) = SlipDateTimeUtils.splitDateAndTime("12-12-2026 06:09 AM")
+    assertEquals("12/12/2026", d)
+    assertEquals("6:09 AM", t)
   }
 
   @Test

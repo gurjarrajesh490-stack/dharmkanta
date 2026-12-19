@@ -99,8 +99,7 @@ object SlipDateTimeUtils {
     }
 
     /**
-     * Splits "12-12-2026 06:09 AM" or "19-12-2026 04:17 PM" into 24-hour format:
-     * Pair(date="12/12/2026", time="06:09") / Pair(date="19/12/2026", time="16:17").
+     * Splits "12-12-2026 06:09 AM" or "12/12/2026 6:09" into Pair(date="12/12/2026", time="6:09 AM").
      */
     fun splitDateAndTime(dateTimeStr: String): Pair<String, String> {
         val trimmed = dateTimeStr.trim()
@@ -108,24 +107,10 @@ object SlipDateTimeUtils {
         val firstSpace = trimmed.indexOf(' ')
         return if (firstSpace > 0) {
             val datePart = trimmed.substring(0, firstSpace).replace('-', '/')
-            val rawTime = trimmed.substring(firstSpace + 1).trim()
-            datePart to to24HourTime(rawTime)
+            val timePart = trimmed.substring(firstSpace + 1).trim().removePrefix("0")
+            datePart to timePart
         } else {
             trimmed.replace('-', '/') to ""
         }
-    }
-
-    private fun to24HourTime(rawTime: String): String {
-        val match = Regex("""^(\d{1,2}):(\d{2})(?::\d{2})?\s*([APap][Mm])?$""").matchEntire(rawTime.trim())
-            ?: return rawTime
-        var hour = match.groupValues[1].toIntOrNull() ?: return rawTime
-        val minute = match.groupValues[2]
-        val amPm = match.groupValues[3].uppercase(Locale.US)
-        if (amPm == "AM" && hour == 12) {
-            hour = 0
-        } else if (amPm == "PM" && hour < 12) {
-            hour += 12
-        }
-        return String.format(Locale.US, "%02d:%s", hour.coerceIn(0, 23), minute)
     }
 }
