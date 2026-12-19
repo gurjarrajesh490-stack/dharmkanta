@@ -103,10 +103,11 @@ class SlipPrintHelper {
     fun shareSlipImage(
         context: Context,
         slip: WeighbridgeSlipEntity,
+        config: PrintCalibrationConfig = PrintCalibrationConfig(),
         onError: (String) -> Unit = {}
     ) {
         try {
-            val pngFile = SlipImageRenderer.renderSlipToPngFile(context, slip)
+            val pngFile = SlipImageRenderer.renderSlipToPngFile(context, slip, config.inkShade)
             val uri = androidx.core.content.FileProvider.getUriForFile(
                 context,
                 "${context.packageName}.fileprovider",

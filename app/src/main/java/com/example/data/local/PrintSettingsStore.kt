@@ -73,10 +73,41 @@ enum class PrintOrientation(val displayName: String, val subtitle: String) {
     )
 }
 
+enum class PrintInkShade(
+    val displayName: String,
+    val shortLabel: String,
+    val subtitle: String,
+    val hexColor: String,
+    val dashHexColor: String
+) {
+    LIGHT(
+        displayName = "Light Ribbon",
+        shortLabel = "Light",
+        subtitle = "Very soft light gray-black dots (airy dot-matrix look)",
+        hexColor = "#6E6E6E",
+        dashHexColor = "#7C7C7C"
+    ),
+    SOFT(
+        displayName = "Soft (Default)",
+        shortLabel = "Soft",
+        subtitle = "Matches classic 16.11.02 light dot-matrix tone",
+        hexColor = "#484848",
+        dashHexColor = "#5A5A5A"
+    ),
+    DARK(
+        displayName = "Normal Dark",
+        shortLabel = "Dark",
+        subtitle = "Darker crisp text for faint ribbons",
+        hexColor = "#1F1F1F",
+        dashHexColor = "#333333"
+    )
+}
+
 data class PrintCalibrationConfig(
     val preset: PaperPreset = PaperPreset.FANFOLD_10X6,
     val unit: PaperUnit = PaperUnit.INCHES,
     val orientation: PrintOrientation = PrintOrientation.AUTO,
+    val inkShade: PrintInkShade = PrintInkShade.SOFT,
     val customWidthInches: Double = 10.0,
     val customHeightInches: Double = 6.0,
     val marginInches: Double = 0.25,
@@ -147,6 +178,7 @@ class PrintSettingsStore(private val context: Context) {
         val PRESET = stringPreferencesKey("paper_preset")
         val UNIT = stringPreferencesKey("paper_unit")
         val ORIENTATION = stringPreferencesKey("print_orientation")
+        val INK_SHADE = stringPreferencesKey("print_ink_shade")
         val CUSTOM_WIDTH_IN = doublePreferencesKey("custom_width_in")
         val CUSTOM_HEIGHT_IN = doublePreferencesKey("custom_height_in")
         val MARGIN_IN = doublePreferencesKey("margin_in")
@@ -159,6 +191,7 @@ class PrintSettingsStore(private val context: Context) {
         val presetName = prefs[Keys.PRESET] ?: PaperPreset.FANFOLD_10X6.name
         val unitName = prefs[Keys.UNIT] ?: PaperUnit.INCHES.name
         val orientName = prefs[Keys.ORIENTATION] ?: PrintOrientation.AUTO.name
+        val shadeName = prefs[Keys.INK_SHADE] ?: PrintInkShade.SOFT.name
         PrintCalibrationConfig(
             preset = PaperPreset.entries.firstOrNull { it.name == presetName }
                 ?: PaperPreset.FANFOLD_10X6,
@@ -166,6 +199,8 @@ class PrintSettingsStore(private val context: Context) {
                 ?: PaperUnit.INCHES,
             orientation = PrintOrientation.entries.firstOrNull { it.name == orientName }
                 ?: PrintOrientation.AUTO,
+            inkShade = PrintInkShade.entries.firstOrNull { it.name == shadeName }
+                ?: PrintInkShade.SOFT,
             customWidthInches = prefs[Keys.CUSTOM_WIDTH_IN] ?: 10.0,
             customHeightInches = prefs[Keys.CUSTOM_HEIGHT_IN] ?: 6.0,
             marginInches = prefs[Keys.MARGIN_IN] ?: 0.25,
@@ -190,6 +225,12 @@ class PrintSettingsStore(private val context: Context) {
     suspend fun updateOrientation(orientation: PrintOrientation) {
         context.printSettingsDataStore.edit { prefs ->
             prefs[Keys.ORIENTATION] = orientation.name
+        }
+    }
+
+    suspend fun updateInkShade(inkShade: PrintInkShade) {
+        context.printSettingsDataStore.edit { prefs ->
+            prefs[Keys.INK_SHADE] = inkShade.name
         }
     }
 

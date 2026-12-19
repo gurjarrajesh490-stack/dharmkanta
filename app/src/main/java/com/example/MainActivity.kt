@@ -372,7 +372,7 @@ fun KantaParchiApp(
                                     printHelper.printSlip(context, livePreviewSlip, printConfig)
                                 },
                                 onShareLivePreview = {
-                                    printHelper.shareSlipImage(context, livePreviewSlip)
+                                    printHelper.shareSlipImage(context, livePreviewSlip, printConfig)
                                 }
                             )
                         }
@@ -393,7 +393,7 @@ fun KantaParchiApp(
                                 onEditSlip = viewModel::loadSlipIntoForm,
                                 onReprintSlip = viewModel::requestReprint,
                                 onShareSlip = { slip ->
-                                    printHelper.shareSlipImage(context, slip)
+                                    printHelper.shareSlipImage(context, slip, printConfig)
                                 },
                                 onDeleteSlip = viewModel::deleteSlip,
                                 onCreateFirstSlipClick = { viewModel.navigateTo(AppDestination.NEW_SLIP) }
@@ -421,6 +421,7 @@ fun KantaParchiApp(
                                 onSelectPreset = viewModel::setPaperPreset,
                                 onSelectUnit = viewModel::setPaperUnit,
                                 onSelectOrientation = viewModel::setPrintOrientation,
+                                onSelectInkShade = viewModel::setPrintInkShade,
                                 onApplyCustomDimensions = viewModel::setCustomDimensions,
                                 onSelectMargin = viewModel::setMarginInches,
                                 onChangeFontSize = viewModel::setFontSizePt,

@@ -22,6 +22,9 @@ object SlipHtmlBuilder {
         val basePt = config.fontSizePt.coerceIn(10, 16)
         val titlePt = basePt + 2
         val addrPt = (basePt - 1).coerceAtLeast(10)
+        val inkColor = config.inkShade.hexColor
+        val dashColor = config.inkShade.dashHexColor
+        val asciiDash = "-".repeat(120)
 
         val grossWt = SlipDateTimeUtils.formatWeightDotMatrix(slip.grossWeightKg)
         val tareWt = SlipDateTimeUtils.formatWeightDotMatrix(slip.tareWeightKg)
@@ -59,11 +62,12 @@ object SlipHtmlBuilder {
                   height: auto !important;
                   min-height: 0 !important;
                   background: #FFFFFF;
-                  color: #111111;
+                  color: $inkColor;
                   font-family: 'Courier New', Courier, monospace;
                   font-size: ${basePt}pt;
                   font-weight: 400;
-                  line-height: 1.38;
+                  letter-spacing: 0.35px;
+                  line-height: 1.48;
                 }
                 .slip-sheet {
                   width: 100%;
@@ -83,23 +87,27 @@ object SlipHtmlBuilder {
                 .company-name {
                   font-size: ${titlePt}pt;
                   font-weight: 400;
-                  letter-spacing: 1.6px;
+                  letter-spacing: 2.0px;
                   text-transform: uppercase;
-                  color: #111111;
+                  color: $inkColor;
                 }
                 .company-address {
                   font-size: ${addrPt}pt;
                   font-weight: 400;
-                  letter-spacing: 0.4px;
+                  letter-spacing: 0.5px;
                   margin-top: 2px;
-                  color: #111111;
+                  color: $inkColor;
                 }
                 .dash-line {
                   width: 100%;
                   border: none;
-                  border-top: 1px dashed #222222;
-                  margin: 5px 0;
-                  height: 0;
+                  overflow: hidden;
+                  white-space: nowrap;
+                  color: $dashColor;
+                  font-weight: 400;
+                  letter-spacing: 0;
+                  line-height: 1;
+                  margin: 4px 0;
                 }
                 table {
                   width: 100%;
@@ -108,9 +116,10 @@ object SlipHtmlBuilder {
                 }
                 td {
                   border: none;
-                  padding: 1.5px 2px;
+                  padding: 2px 2px;
                   vertical-align: top;
                   font-weight: 400;
+                  color: $inkColor;
                   white-space: nowrap;
                 }
                 .meta-lbl {
@@ -130,12 +139,13 @@ object SlipHtmlBuilder {
                   width: 2%;
                 }
                 .wt-val {
-                  width: 22%;
+                  width: 21%;
                   text-align: right;
-                  padding-right: 14px;
+                  padding-right: 22px;
                 }
                 .wt-date {
-                  width: 38%;
+                  width: 39%;
+                  padding-left: 6px;
                 }
                 .wt-time {
                   width: 28%;
@@ -159,7 +169,7 @@ object SlipHtmlBuilder {
                   ${if (addressHtml.isNotBlank()) "<div class=\"company-address\">$addressHtml</div>" else ""}
                 </div>
 
-                <div class="dash-line"></div>
+                <div class="dash-line">$asciiDash</div>
 
                 <table>
                   <tr>
@@ -180,7 +190,7 @@ object SlipHtmlBuilder {
                   </tr>
                 </table>
 
-                <div class="dash-line"></div>
+                <div class="dash-line">$asciiDash</div>
 
                 <table>
                   <tr>
@@ -206,7 +216,7 @@ object SlipHtmlBuilder {
                   </tr>
                 </table>
 
-                <div class="dash-line"></div>
+                <div class="dash-line">$asciiDash</div>
 
                 <table>
                   <tr>
@@ -216,7 +226,7 @@ object SlipHtmlBuilder {
                   </tr>
                 </table>
 
-                <div class="dash-line"></div>
+                <div class="dash-line">$asciiDash</div>
 
                 ${if (phoneLine.isNotBlank()) "<div class=\"phone-footer\">Ph : ${escapeHtml(phoneLine)}</div>" else ""}
               </div>

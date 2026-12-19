@@ -4,6 +4,7 @@ import com.example.data.local.CompanyEntity
 import com.example.data.local.PaperPreset
 import com.example.data.local.PaperUnit
 import com.example.data.local.PrintCalibrationConfig
+import com.example.data.local.PrintInkShade
 import com.example.data.local.PrintOrientation
 import com.example.data.local.PrintSettingsStore
 import com.example.data.local.WeighbridgeDao
@@ -79,6 +80,9 @@ class WeighbridgeRepository(
 
     suspend fun setPrintOrientation(orientation: PrintOrientation) =
         printSettingsStore.updateOrientation(orientation)
+
+    suspend fun setPrintInkShade(inkShade: PrintInkShade) =
+        printSettingsStore.updateInkShade(inkShade)
 
     suspend fun setCustomDimensionsInches(widthInches: Double, heightInches: Double) =
         printSettingsStore.updateCustomDimensionsInches(widthInches, heightInches)

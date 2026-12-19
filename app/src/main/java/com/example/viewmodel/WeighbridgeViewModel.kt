@@ -8,6 +8,7 @@ import com.example.data.local.KantaDatabase
 import com.example.data.local.PaperPreset
 import com.example.data.local.PaperUnit
 import com.example.data.local.PrintCalibrationConfig
+import com.example.data.local.PrintInkShade
 import com.example.data.local.PrintOrientation
 import com.example.data.local.PrintSettingsStore
 import com.example.data.local.SlipStatus
@@ -659,6 +660,12 @@ class WeighbridgeViewModel(application: Application) : AndroidViewModel(applicat
     fun setPrintOrientation(orientation: PrintOrientation) {
         viewModelScope.launch {
             repository.setPrintOrientation(orientation)
+        }
+    }
+
+    fun setPrintInkShade(inkShade: PrintInkShade) {
+        viewModelScope.launch {
+            repository.setPrintInkShade(inkShade)
         }
     }
 
