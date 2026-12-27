@@ -61,25 +61,38 @@ class ExampleUnitTest {
       tareWeightKg = 17000L,
       netWeightKg = 57000L,
       grossDateTime = "12-12-2026 06:09 AM",
-      tareDateTime = "12-12-2026 06:09 AM",
+      tareDateTime = "19-12-2026 04:17 PM",
       chargesRs = 0.0,
       status = SlipStatus.COMPLETED,
       slipDateIso = "2026-12-12"
     )
     val html = SlipHtmlBuilder.buildHalfPageHtml(slip, PrintCalibrationConfig())
-    assertTrue(html.contains("font-family: 'Courier New', Courier, monospace;"))
-    assertTrue(html.contains("font-weight: 400;"))
+    assertTrue(html.contains("'Liberation Mono', 'DejaVu Sans Mono', 'Consolas'"))
+    assertTrue(html.contains("font-weight: 500;"))
+    assertTrue(html.contains("color: #000000;"))
+    assertTrue(html.contains("table-layout: fixed;"))
     assertTrue(html.contains("font-size: 13pt;"))
     assertTrue(html.contains("class=\"dash-line\""))
     assertTrue(html.contains("74000 Kg"))
     assertTrue(html.contains("Date: 12/12/2026"))
+    assertTrue(html.contains("Time: 06:09"))
+    assertTrue(html.contains("Time: 16:17"))
+    assertFalse(html.contains(" AM"))
+    assertFalse(html.contains(" PM"))
     assertTrue(html.contains("Ph : 7791078814,9636864594"))
     assertFalse(html.contains("font-weight: 800"))
     assertFalse(html.contains("Weighbridge Operator"))
 
-    val (d, t) = SlipDateTimeUtils.splitDateAndTime("12-12-2026 06:09 AM")
-    assertEquals("12/12/2026", d)
-    assertEquals("6:09 AM", t)
+    val (d1, t1) = SlipDateTimeUtils.splitDateAndTime("12-12-2026 06:09 AM")
+    assertEquals("12/12/2026", d1)
+    assertEquals("06:09", t1)
+    val (d2, t2) = SlipDateTimeUtils.splitDateAndTime("19-12-2026 04:17 PM")
+    assertEquals("19/12/2026", d2)
+    assertEquals("16:17", t2)
+    assertEquals("00:05", SlipDateTimeUtils.splitDateAndTime("19-12-2026 12:05 AM").second)
+    assertEquals("12:30", SlipDateTimeUtils.splitDateAndTime("19-12-2026 12:30 PM").second)
+    assertEquals("15:51", SlipDateTimeUtils.splitDateAndTime("19-12-2026 15:51").second)
+    assertEquals("19-12-2026 16:17", SlipDateTimeUtils.formatDateAndTime(2026, 11, 19, 16, 17))
   }
 
   @Test

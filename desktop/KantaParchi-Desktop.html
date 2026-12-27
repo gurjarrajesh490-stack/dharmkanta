@@ -225,8 +225,8 @@
       display: grid;
       grid-template-columns: 20px 1fr 20px;
       padding: 10px 4px;
-      font-family: 'Courier New', Courier, monospace;
-      color: #111111;
+      font-family: 'Consolas', 'Liberation Mono', 'DejaVu Sans Mono', 'Lucida Console', monospace;
+      color: #000000;
     }
     .sprockets {
       display: flex;
@@ -245,28 +245,28 @@
     .receipt-box {
       border: none;
       padding: 8px 10px 2px 10px;
-      font-family: 'Courier New', Courier, monospace;
+      font-family: 'Consolas', 'Liberation Mono', 'DejaVu Sans Mono', 'Lucida Console', monospace;
       font-size: 13px;
-      font-weight: 400;
-      line-height: 1.38;
-      color: #111111;
+      font-weight: 500;
+      line-height: 1.44;
+      color: #000000;
     }
     .r-center { text-align: center; }
-    .r-company { font-size: 16px; font-weight: 400; text-transform: uppercase; letter-spacing: 1.5px; color: #111111; }
-    .r-addr { font-size: 12px; font-weight: 400; letter-spacing: 0.4px; color: #111111; margin-top: 2px; text-transform: uppercase; }
-    .r-dash { width: 100%; border: none; border-top: 1px dashed #222222; margin: 5px 0; height: 0; }
+    .r-company { font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: #000000; overflow-wrap: break-word; }
+    .r-addr { font-size: 12px; font-weight: 500; letter-spacing: 0.3px; color: #000000; margin-top: 2px; text-transform: uppercase; overflow-wrap: break-word; }
+    .r-dash { width: 100%; border: none; border-top: 1px dashed #000000; margin: 5px 0; height: 0; }
     .r-flex { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .r-table { width: 100%; border-collapse: collapse; border: none; }
-    .r-table td { padding: 1.5px 2px; text-align: left; border: none; font-weight: 400; color: #111111; white-space: nowrap; vertical-align: top; }
+    .r-table { width: 100%; border-collapse: collapse; table-layout: fixed; border: none; }
+    .r-table td { padding: 2px 2px; text-align: left; border: none; font-weight: 500; color: #000000; white-space: nowrap; vertical-align: top; }
     .r-table .meta-lbl { width: 18%; }
     .r-table .meta-col { width: 2%; }
-    .r-table .meta-val { width: 30%; white-space: normal; }
-    .r-table .wt-lbl { width: 10%; }
+    .r-table .meta-val { width: 30%; white-space: normal; overflow-wrap: break-word; word-break: break-word; padding-right: 8px; }
+    .r-table .wt-lbl { width: 11%; }
     .r-table .wt-col { width: 2%; }
-    .r-table .wt-val { width: 22%; text-align: right; padding-right: 14px; }
-    .r-table .wt-date { width: 38%; }
-    .r-table .wt-time { width: 28%; }
-    .r-phone { text-align: center; padding-top: 2px; padding-bottom: 0; margin-bottom: 0; font-weight: 400; }
+    .r-table .wt-val { width: 23%; text-align: right; padding-right: 14px; }
+    .r-table .wt-date { width: 35%; }
+    .r-table .wt-time { width: 29%; }
+    .r-phone { text-align: center; padding-top: 2px; padding-bottom: 0; margin-bottom: 0; font-weight: 500; color: #000000; overflow-wrap: break-word; }
     .cut-line {
       background: #FEE2E2;
       border-top: 2px dashed var(--cut);
@@ -361,10 +361,10 @@
         width: 100%;
         height: auto !important;
         background: #FFFFFF;
-        color: #111111;
+        color: #000000;
         border: none !important;
-        font-family: 'Courier New', Courier, monospace;
-        font-weight: 400;
+        font-family: 'Consolas', 'Liberation Mono', 'DejaVu Sans Mono', 'Lucida Console', monospace;
+        font-weight: 500;
         margin: 0;
         padding: 0;
         page-break-after: avoid !important;
@@ -721,10 +721,7 @@
     function fmtNow() {
       const d = new Date();
       const pad = n => String(n).padStart(2,'0');
-      let h = d.getHours();
-      const ap = h >= 12 ? 'PM' : 'AM';
-      h = h % 12 || 12;
-      return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()} ${pad(h)}:${pad(d.getMinutes())} ${ap}`;
+      return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
     function todayIso() {
@@ -941,6 +938,28 @@
       };
     }
 
+    function to24HourTime(raw) {
+      const t = String(raw || '').trim();
+      if (!t) return '';
+      const pad = n => String(n).padStart(2, '0');
+      const amPm = t.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])$/);
+      if (amPm) {
+        let h = Number(amPm[1]);
+        const m = Math.min(59, Math.max(0, Number(amPm[2])));
+        const period = amPm[3].toUpperCase();
+        if (period === 'AM' && h === 12) h = 0;
+        else if (period === 'PM' && h < 12) h += 12;
+        return `${pad(Math.min(23, Math.max(0, h)))}:${pad(m)}`;
+      }
+      const plain = t.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+      if (plain) {
+        const h = Math.min(23, Math.max(0, Number(plain[1])));
+        const m = Math.min(59, Math.max(0, Number(plain[2])));
+        return `${pad(h)}:${pad(m)}`;
+      }
+      return t;
+    }
+
     function splitDtParts(dtStr) {
       const t = String(dtStr || '').trim();
       if (!t) return { date: '', time: '' };
@@ -948,7 +967,7 @@
       if (idx > 0) {
         return {
           date: t.slice(0, idx).replace(/-/g, '/'),
-          time: t.slice(idx + 1).trim().replace(/^0/, '')
+          time: to24HourTime(t.slice(idx + 1))
         };
       }
       return { date: t.replace(/-/g, '/'), time: '' };
@@ -1098,21 +1117,74 @@
     }
 
     function renderKantaParchiCanvas(slip) {
-      const W = 1120;
+      const W = 1200;
       const padX = 56;
       const padTop = 52;
       const padBottom = 48;
+      const usableW = W - padX * 2;
       const lineGap = 44;
       const dashGap = 24;
 
+      const wrapText = (ctx, text, maxWidth) => {
+        const clean = String(text || '').trim();
+        if (!clean) return [''];
+        if (ctx.measureText(clean).width <= maxWidth) return [clean];
+        const words = clean.split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const word of words) {
+          const cand = cur ? `${cur} ${word}` : word;
+          if (ctx.measureText(cand).width <= maxWidth) {
+            cur = cand;
+          } else {
+            if (cur) { lines.push(cur); cur = ''; }
+            if (ctx.measureText(word).width <= maxWidth) {
+              cur = word;
+            } else {
+              let chunk = '';
+              for (const ch of word) {
+                if (ctx.measureText(chunk + ch).width <= maxWidth) chunk += ch;
+                else { if (chunk) lines.push(chunk); chunk = ch; }
+              }
+              cur = chunk;
+            }
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      };
+
+      const measCanvas = document.createElement('canvas');
+      const mCtx = measCanvas.getContext('2d');
+      const monoFont = '"Consolas", "Liberation Mono", "DejaVu Sans Mono", "Lucida Console", monospace';
+
+      mCtx.font = `600 34px ${monoFont}`;
+      const companyLines = wrapText(mCtx, String(slip.companyName || 'WEIGHBRIDGE SLIP').toUpperCase(), usableW);
+
+      mCtx.font = `500 24px ${monoFont}`;
       const addrLines = String(slip.companyAddress || '')
         .trim()
         .split(/\r?\n/)
         .map(s => s.trim().toUpperCase())
-        .filter(Boolean);
-      const phone = String(slip.companyPhones || '').trim();
+        .filter(Boolean)
+        .flatMap(l => wrapText(mCtx, l, usableW));
 
-      let totalH = padTop + 42 + addrLines.length * 34 + dashGap * 2 + lineGap * 2 + dashGap * 2 + lineGap * 3 + dashGap * 2 + lineGap + dashGap * 2 + (phone ? 38 : 0) + padBottom;
+      mCtx.font = `500 26px ${monoFont}`;
+      const col2X = padX + usableW * 0.51;
+      const metaLblW = mCtx.measureText('Party name : ').width;
+      const leftMaxW = (col2X - 24) - (padX + metaLblW);
+      const rightMaxW = (W - padX) - (col2X + metaLblW);
+      const rstLines = wrapText(mCtx, slip.rstNo || '---', leftMaxW);
+      const vehLines = wrapText(mCtx, String(slip.vehicleNo || '---').toUpperCase(), rightMaxW);
+      const row1Count = Math.max(rstLines.length, vehLines.length);
+      const partyLines = wrapText(mCtx, String(slip.partyName || '---').toUpperCase(), leftMaxW);
+      const matLines = wrapText(mCtx, String(slip.material || '---').toUpperCase(), rightMaxW);
+      const row2Count = Math.max(partyLines.length, matLines.length);
+      const phoneLines = String(slip.companyPhones || '').trim()
+        ? wrapText(mCtx, 'Ph : ' + String(slip.companyPhones).trim(), usableW)
+        : [];
+
+      const totalH = padTop + companyLines.length * 42 + addrLines.length * 34 + dashGap * 2 + (row1Count + row2Count) * lineGap + dashGap * 2 + lineGap * 3 + dashGap * 2 + lineGap + dashGap * 2 + phoneLines.length * 38 + padBottom;
 
       const canvas = document.createElement('canvas');
       canvas.width = W;
@@ -1128,7 +1200,7 @@
       const drawDash = () => {
         y += dashGap * 0.45;
         ctx.save();
-        ctx.strokeStyle = '#222222';
+        ctx.strokeStyle = '#000000';
         ctx.lineWidth = 2;
         ctx.setLineDash([14, 8]);
         ctx.beginPath();
@@ -1139,37 +1211,45 @@
         y += dashGap * 1.55;
       };
 
-      ctx.fillStyle = '#111111';
+      ctx.fillStyle = '#000000';
       ctx.textAlign = 'center';
-      ctx.font = '400 34px "Courier New", Courier, monospace';
-      ctx.fillText(String(slip.companyName || 'WEIGHBRIDGE SLIP').toUpperCase(), centerX, y);
-      y += 38;
+      ctx.font = `600 34px ${monoFont}`;
+      companyLines.forEach(line => { ctx.fillText(line, centerX, y); y += 42; });
 
-      ctx.font = '400 24px "Courier New", Courier, monospace';
-      addrLines.forEach(line => {
-        ctx.fillText(line, centerX, y);
-        y += 34;
-      });
+      ctx.font = `500 24px ${monoFont}`;
+      addrLines.forEach(line => { ctx.fillText(line, centerX, y); y += 34; });
 
       drawDash();
 
       ctx.textAlign = 'left';
-      ctx.font = '400 26px "Courier New", Courier, monospace';
-      const col2X = padX + (rightX - padX) * 0.52;
-      ctx.fillText(`RST No.    : ${slip.rstNo || '---'}`, padX, y);
-      ctx.fillText(`Vehicle No.: ${String(slip.vehicleNo || '---').toUpperCase()}`, col2X, y);
-      y += lineGap;
-      ctx.fillText(`Party name : ${String(slip.partyName || '---').toUpperCase()}`, padX, y);
-      ctx.fillText(`MATERIAL   : ${String(slip.material || '---').toUpperCase()}`, col2X, y);
-      y += 14;
+      ctx.font = `500 26px ${monoFont}`;
+      for (let i = 0; i < row1Count; i++) {
+        if (i === 0) {
+          ctx.fillText('RST No.    :', padX, y);
+          ctx.fillText('Vehicle No.:', col2X, y);
+        }
+        if (rstLines[i]) ctx.fillText(rstLines[i], padX + metaLblW, y);
+        if (vehLines[i]) ctx.fillText(vehLines[i], col2X + metaLblW, y);
+        y += lineGap;
+      }
+      for (let i = 0; i < row2Count; i++) {
+        if (i === 0) {
+          ctx.fillText('Party name :', padX, y);
+          ctx.fillText('MATERIAL   :', col2X, y);
+        }
+        if (partyLines[i]) ctx.fillText(partyLines[i], padX + metaLblW, y);
+        if (matLines[i]) ctx.fillText(matLines[i], col2X + metaLblW, y);
+        y += lineGap;
+      }
+      y -= 10;
 
       drawDash();
 
       const gDt = splitDtParts(slip.grossDateTime);
       const tDt = splitDtParts(slip.tareDateTime);
-      const wtRightX = padX + 360;
-      const dateX = padX + 410;
-      const timeX = padX + 770;
+      const wtRightX = padX + 355;
+      const dateX = padX + 415;
+      const timeX = padX + 795;
 
       const drawWt = (lbl, kg, d, t) => {
         ctx.textAlign = 'left';
@@ -1185,7 +1265,7 @@
       drawWt('Gross', slip.grossWeightKg, gDt.date, gDt.time);
       drawWt('Tare', slip.tareWeightKg, tDt.date, tDt.time);
       drawWt('Net', slip.netWeightKg, '', '');
-      y -= 26;
+      y -= 24;
 
       drawDash();
 
@@ -1197,10 +1277,8 @@
 
       drawDash();
 
-      if (phone) {
-        ctx.textAlign = 'center';
-        ctx.fillText(`Ph : ${phone}`, centerX, y + 6);
-      }
+      ctx.textAlign = 'center';
+      phoneLines.forEach(line => { ctx.fillText(line, centerX, y + 6); y += 38; });
 
       return canvas;
     }

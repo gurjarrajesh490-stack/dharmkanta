@@ -225,8 +225,7 @@ fun FanfoldPaperSheet(
                         color = ink,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 3
                     )
                 }
 
@@ -303,8 +302,7 @@ fun FanfoldPaperSheet(
                         color = ink,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 2
                     )
                 }
             }
@@ -355,21 +353,21 @@ private fun ClassicMetaRow(
             text = "$leftLabel : $leftValue",
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 9.sp,
+            fontSize = 8.8.sp,
+            lineHeight = 12.sp,
             color = ink,
             modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            maxLines = 2
         )
         Text(
             text = "$rightLabel : $rightValue",
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 9.sp,
+            fontSize = 8.8.sp,
+            lineHeight = 12.sp,
             color = ink,
             modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            maxLines = 2
         )
     }
 }
@@ -392,43 +390,45 @@ private fun ClassicWeightRow(
             text = "$label :",
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 9.5.sp,
+            fontSize = 8.8.sp,
             color = ink,
-            modifier = Modifier.weight(0.20f),
-            maxLines = 1
+            modifier = Modifier.weight(0.18f),
+            maxLines = 1,
+            softWrap = false
         )
         Text(
             text = weightText,
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 9.5.sp,
+            fontSize = 8.8.sp,
             color = ink,
             textAlign = TextAlign.End,
             modifier = Modifier
-                .weight(0.28f)
-                .padding(end = 6.dp),
-            maxLines = 1
+                .weight(0.24f)
+                .padding(end = 5.dp),
+            maxLines = 1,
+            softWrap = false
         )
         Text(
             text = if (dateText.isNotBlank()) "Date:$dateText" else "",
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 8.5.sp,
+            fontSize = 7.8.sp,
             color = ink,
-            modifier = Modifier.weight(0.32f),
+            modifier = Modifier.weight(0.31f),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            softWrap = false
         )
         Text(
             text = if (timeText.isNotBlank()) "Time:$timeText" else "",
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 8.5.sp,
+            fontSize = 7.8.sp,
             color = ink,
             textAlign = TextAlign.End,
-            modifier = Modifier.weight(0.20f),
+            modifier = Modifier.weight(0.27f),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            softWrap = false
         )
     }
 }

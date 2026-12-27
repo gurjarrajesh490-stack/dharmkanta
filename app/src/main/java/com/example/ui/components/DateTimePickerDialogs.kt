@@ -42,7 +42,7 @@ fun SlipDateTimePickerDialog(
     val timePickerState = rememberTimePickerState(
         initialHour = now.get(Calendar.HOUR_OF_DAY),
         initialMinute = now.get(Calendar.MINUTE),
-        is24Hour = false
+        is24Hour = true
     )
 
     if (step == 0) {

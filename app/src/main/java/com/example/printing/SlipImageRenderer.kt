@@ -20,28 +20,29 @@ import java.util.Locale
 object SlipImageRenderer {
 
     fun renderSlipToPngFile(context: Context, slip: WeighbridgeSlipEntity): File {
-        val widthPx = 1120
+        val widthPx = 1200
         val padX = 56f
         val padTop = 52f
         val padBottom = 48f
+        val usableW = widthPx - padX * 2f
 
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#111111")
-            typeface = Typeface.MONOSPACE
+            color = Color.BLACK
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
             textSize = 36f
-            letterSpacing = 0.10f
+            letterSpacing = 0.08f
             textAlign = Paint.Align.CENTER
         }
         val addrPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#111111")
-            typeface = Typeface.MONOSPACE
+            color = Color.BLACK
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
             textSize = 25f
-            letterSpacing = 0.03f
+            letterSpacing = 0.02f
             textAlign = Paint.Align.CENTER
         }
         val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#111111")
-            typeface = Typeface.MONOSPACE
+            color = Color.BLACK
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
             textSize = 27f
             textAlign = Paint.Align.LEFT
         }
@@ -52,34 +53,96 @@ object SlipImageRenderer {
             textAlign = Paint.Align.CENTER
         }
         val dashPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#222222")
+            color = Color.BLACK
             style = Paint.Style.STROKE
             strokeWidth = 2.2f
             pathEffect = DashPathEffect(floatArrayOf(14f, 8f), 0f)
         }
 
+        fun wrapText(text: String, paint: Paint, maxWidth: Float): List<String> {
+            val clean = text.trim()
+            if (clean.isEmpty()) return listOf("")
+            if (paint.measureText(clean) <= maxWidth) return listOf(clean)
+            val result = mutableListOf<String>()
+            val words = clean.split(Regex("\\s+"))
+            var current = ""
+            for (word in words) {
+                val candidate = if (current.isEmpty()) word else "$current $word"
+                if (paint.measureText(candidate) <= maxWidth) {
+                    current = candidate
+                } else {
+                    if (current.isNotEmpty()) {
+                        result.add(current)
+                        current = ""
+                    }
+                    if (paint.measureText(word) <= maxWidth) {
+                        current = word
+                    } else {
+                        // Break unusually long single tokens cleanly so nothing clips off edge
+                        var chunk = ""
+                        for (ch in word) {
+                            if (paint.measureText(chunk + ch) <= maxWidth) {
+                                chunk += ch
+                            } else {
+                                if (chunk.isNotEmpty()) result.add(chunk)
+                                chunk = ch.toString()
+                            }
+                        }
+                        current = chunk
+                    }
+                }
+            }
+            if (current.isNotEmpty()) result.add(current)
+            return result
+        }
+
+        val companyLines = wrapText(
+            slip.companyName.uppercase(Locale.US).ifBlank { "WEIGHBRIDGE SLIP" },
+            titlePaint,
+            usableW
+        )
         val addrLines = slip.companyAddress
             .trim()
             .lines()
             .map { it.trim().uppercase(Locale.US) }
             .filter { it.isNotBlank() }
+            .flatMap { wrapText(it, addrPaint, usableW) }
 
-        val phoneText = slip.companyPhones.trim()
+        val colGap = 24f
+        val col2X = padX + usableW * 0.51f
+        val metaLblWidth = bodyPaint.measureText("Party name : ")
+        val leftValMaxW = (col2X - colGap) - (padX + metaLblWidth)
+        val rightValMaxW = (widthPx - padX) - (col2X + metaLblWidth)
+
+        val rstLines = wrapText(slip.rstNo.ifBlank { "---" }, bodyPaint, leftValMaxW)
+        val vehLines = wrapText(slip.vehicleNo.uppercase(Locale.US).ifBlank { "---" }, bodyPaint, rightValMaxW)
+        val row1Lines = maxOf(rstLines.size, vehLines.size)
+
+        val partyLines = wrapText(slip.partyName.uppercase(Locale.US).ifBlank { "---" }, bodyPaint, leftValMaxW)
+        val matLines = wrapText(slip.material.uppercase(Locale.US).ifBlank { "---" }, bodyPaint, rightValMaxW)
+        val row2Lines = maxOf(partyLines.size, matLines.size)
+
+        val phoneLines = if (slip.companyPhones.isNotBlank()) {
+            wrapText("Ph : ${slip.companyPhones.trim()}", footerPaint, usableW)
+        } else {
+            emptyList()
+        }
+
         val lineGap = 44f
         val dashGap = 24f
 
-        // Compute exact tight height so image ends cleanly right after the phone line
-        var totalHeight = padTop + 42f // company name
+        // Compute exact tight height including any wrapped lines
+        var totalHeight = padTop + companyLines.size * 44f
         totalHeight += addrLines.size * 34f
         totalHeight += dashGap * 2f // dash 1
-        totalHeight += lineGap * 2f // RST/Vehicle + Party/Material
+        totalHeight += (row1Lines + row2Lines) * lineGap
         totalHeight += dashGap * 2f // dash 2
         totalHeight += lineGap * 3f // Gross, Tare, Net
         totalHeight += dashGap * 2f // dash 3
         totalHeight += lineGap      // Charges
         totalHeight += dashGap * 2f // dash 4
-        if (phoneText.isNotBlank()) {
-            totalHeight += 38f
+        if (phoneLines.isNotEmpty()) {
+            totalHeight += phoneLines.size * 38f
         }
         totalHeight += padBottom
 
@@ -89,7 +152,7 @@ object SlipImageRenderer {
 
         val centerX = widthPx / 2f
         val rightX = widthPx - padX
-        var y = padTop + 30f
+        var y = padTop + 32f
 
         fun drawDash() {
             y += dashGap * 0.45f
@@ -98,13 +161,10 @@ object SlipImageRenderer {
         }
 
         // 1. Company Header
-        canvas.drawText(
-            slip.companyName.uppercase(Locale.US).ifBlank { "WEIGHBRIDGE SLIP" },
-            centerX,
-            y,
-            titlePaint
-        )
-        y += 38f
+        companyLines.forEach { line ->
+            canvas.drawText(line, centerX, y, titlePaint)
+            y += 42f
+        }
         addrLines.forEach { line ->
             canvas.drawText(line, centerX, y, addrPaint)
             y += 34f
@@ -112,29 +172,35 @@ object SlipImageRenderer {
 
         drawDash()
 
-        // 2. Two-Column Metadata (RST / Vehicle & Party / Material)
-        val col2X = padX + (rightX - padX) * 0.52f
-        val rstVal = slip.rstNo.ifBlank { "---" }
-        val vehVal = slip.vehicleNo.uppercase(Locale.US).ifBlank { "---" }
-        val partyVal = slip.partyName.uppercase(Locale.US).ifBlank { "---" }
-        val matVal = slip.material.uppercase(Locale.US).ifBlank { "---" }
-
-        canvas.drawText("RST No.    : $rstVal", padX, y, bodyPaint)
-        canvas.drawText("Vehicle No.: $vehVal", col2X, y, bodyPaint)
-        y += lineGap
-
-        canvas.drawText("Party name : $partyVal", padX, y, bodyPaint)
-        canvas.drawText("MATERIAL   : $matVal", col2X, y, bodyPaint)
-        y += 14f
+        // 2. Two-Column Metadata (Wrapped safely inside each column)
+        for (i in 0 until row1Lines) {
+            if (i == 0) {
+                canvas.drawText("RST No.    :", padX, y, bodyPaint)
+                canvas.drawText("Vehicle No.:", col2X, y, bodyPaint)
+            }
+            rstLines.getOrNull(i)?.let { canvas.drawText(it, padX + metaLblWidth, y, bodyPaint) }
+            vehLines.getOrNull(i)?.let { canvas.drawText(it, col2X + metaLblWidth, y, bodyPaint) }
+            y += lineGap
+        }
+        for (i in 0 until row2Lines) {
+            if (i == 0) {
+                canvas.drawText("Party name :", padX, y, bodyPaint)
+                canvas.drawText("MATERIAL   :", col2X, y, bodyPaint)
+            }
+            partyLines.getOrNull(i)?.let { canvas.drawText(it, padX + metaLblWidth, y, bodyPaint) }
+            matLines.getOrNull(i)?.let { canvas.drawText(it, col2X + metaLblWidth, y, bodyPaint) }
+            y += lineGap
+        }
+        y -= 10f
 
         drawDash()
 
-        // 3. Weights (Gross, Tare, Net with Date & Time)
+        // 3. Weights (Gross, Tare, Net with Date & Time — generous non-clipping spacing)
         val (grossDate, grossTime) = SlipDateTimeUtils.splitDateAndTime(slip.grossDateTime)
         val (tareDate, tareTime) = SlipDateTimeUtils.splitDateAndTime(slip.tareDateTime)
-        val wtRightX = padX + 360f
-        val dateX = padX + 410f
-        val timeX = padX + 770f
+        val wtRightX = padX + 355f
+        val dateX = padX + 415f
+        val timeX = padX + 795f
 
         fun drawWeightRow(label: String, weightKg: Long?, dateStr: String, timeStr: String) {
             canvas.drawText(String.format(Locale.US, "%-5s :", label), padX, y, bodyPaint)
@@ -151,7 +217,7 @@ object SlipImageRenderer {
         drawWeightRow("Gross", slip.grossWeightKg, grossDate, grossTime)
         drawWeightRow("Tare", slip.tareWeightKg, tareDate, tareTime)
         drawWeightRow("Net", slip.netWeightKg, "", "")
-        y -= 26f
+        y -= 24f
 
         drawDash()
 
@@ -163,8 +229,9 @@ object SlipImageRenderer {
         drawDash()
 
         // 5. Phone Footer
-        if (phoneText.isNotBlank()) {
-            canvas.drawText("Ph : $phoneText", centerX, y + 6f, footerPaint)
+        phoneLines.forEach { line ->
+            canvas.drawText(line, centerX, y + 6f, footerPaint)
+            y += 38f
         }
 
         val shareDir = File(context.cacheDir, "shared_slips").apply { mkdirs() }

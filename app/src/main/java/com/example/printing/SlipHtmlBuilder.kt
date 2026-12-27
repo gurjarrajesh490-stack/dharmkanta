@@ -9,7 +9,8 @@ object SlipHtmlBuilder {
 
     /**
      * Generates the exact classic Indian Weighbridge Dot-Matrix Kanta Parchi layout:
-     * - Crisp regular-weight monospace ('Courier New') — clean & readable without thick bold smears
+     * - Crisp uniform-stroke monospace ('Liberation Mono' / 'DejaVu Sans Mono' / 'Consolas') at weight 500
+     *   so dot-matrix pins never drop thin hairline strokes or cut letters in half
      * - No outer box border; only classic horizontal ---- dashed divider lines
      * - Exact 2-column RST/Vehicle + Party/Material, Gross/Tare/Net with Date & Time, Charges, and centered Ph footer
      * - Compact auto height with zero bottom padding/margin so printer stops right after the last line
@@ -59,11 +60,12 @@ object SlipHtmlBuilder {
                   height: auto !important;
                   min-height: 0 !important;
                   background: #FFFFFF;
-                  color: #111111;
-                  font-family: 'Courier New', Courier, monospace;
+                  color: #000000;
+                  font-family: 'Liberation Mono', 'DejaVu Sans Mono', 'Consolas', 'Lucida Console', 'Roboto Mono', monospace;
                   font-size: ${basePt}pt;
-                  font-weight: 400;
-                  line-height: 1.38;
+                  font-weight: 500;
+                  line-height: 1.44;
+                  text-rendering: optimizeLegibility;
                 }
                 .slip-sheet {
                   width: 100%;
@@ -82,63 +84,70 @@ object SlipHtmlBuilder {
                 }
                 .company-name {
                   font-size: ${titlePt}pt;
-                  font-weight: 400;
-                  letter-spacing: 1.6px;
+                  font-weight: 600;
+                  letter-spacing: 1.2px;
                   text-transform: uppercase;
-                  color: #111111;
+                  color: #000000;
+                  overflow-wrap: break-word;
                 }
                 .company-address {
                   font-size: ${addrPt}pt;
-                  font-weight: 400;
-                  letter-spacing: 0.4px;
+                  font-weight: 500;
+                  letter-spacing: 0.3px;
                   margin-top: 2px;
-                  color: #111111;
+                  color: #000000;
+                  overflow-wrap: break-word;
                 }
                 .dash-line {
                   width: 100%;
                   border: none;
-                  border-top: 1px dashed #222222;
+                  border-top: 1px dashed #000000;
                   margin: 5px 0;
                   height: 0;
                 }
                 table {
                   width: 100%;
                   border-collapse: collapse;
+                  table-layout: fixed;
                   border: none;
                 }
                 td {
                   border: none;
-                  padding: 1.5px 2px;
+                  padding: 2px 2px;
                   vertical-align: top;
-                  font-weight: 400;
+                  font-weight: 500;
+                  color: #000000;
                   white-space: nowrap;
                 }
                 .meta-lbl {
-                  width: 17%;
+                  width: 18%;
                 }
                 .meta-colon {
                   width: 2%;
                 }
                 .meta-val {
-                  width: 31%;
+                  width: 30%;
                   white-space: normal;
+                  overflow-wrap: break-word;
+                  word-break: break-word;
+                  padding-right: 8px;
                 }
                 .wt-lbl {
-                  width: 10%;
+                  width: 11%;
                 }
                 .wt-colon {
                   width: 2%;
                 }
                 .wt-val {
-                  width: 22%;
+                  width: 23%;
                   text-align: right;
                   padding-right: 14px;
                 }
                 .wt-date {
-                  width: 38%;
+                  width: 35%;
                 }
                 .wt-time {
-                  width: 28%;
+                  width: 29%;
                 }
                 .charges-row {
                   padding: 2px 2px;
@@ -148,7 +157,9 @@ object SlipHtmlBuilder {
                   padding-top: 2px;
                   padding-bottom: 0;
                   margin-bottom: 0;
-                  font-weight: 400;
+                  font-weight: 500;
+                  color: #000000;
+                  overflow-wrap: break-word;
                 }
               </style>
             </head>

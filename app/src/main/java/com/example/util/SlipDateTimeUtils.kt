@@ -7,7 +7,7 @@ import java.util.Date
 import java.util.Locale
 
 object SlipDateTimeUtils {
-    private const val DISPLAY_PATTERN = "dd-MM-yyyy hh:mm a"
+    private const val DISPLAY_PATTERN = "dd-MM-yyyy HH:mm"
     private const val ISO_DATE_PATTERN = "yyyy-MM-dd"
     private const val READABLE_DATE_PATTERN = "dd MMM yyyy"
 
@@ -99,7 +99,7 @@ object SlipDateTimeUtils {
     }
 
     /**
-     * Splits "12-12-2026 06:09 AM" or "12/12/2026 6:09" into Pair(date="12/12/2026", time="6:09 AM").
+     * Splits "19-12-2026 16:17" or legacy "19-12-2026 04:17 PM" into Pair(date="19/12/2026", time="16:17").
      */
     fun splitDateAndTime(dateTimeStr: String): Pair<String, String> {
         val trimmed = dateTimeStr.trim()
@@ -107,10 +107,53 @@ object SlipDateTimeUtils {
         val firstSpace = trimmed.indexOf(' ')
         return if (firstSpace > 0) {
             val datePart = trimmed.substring(0, firstSpace).replace('-', '/')
-            val timePart = trimmed.substring(firstSpace + 1).trim().removePrefix("0")
+            val timePart = to24HourTime(trimmed.substring(firstSpace + 1).trim())
             datePart to timePart
         } else {
             trimmed.replace('-', '/') to ""
+        }
+    }
+
+    /**
+     * Formats any time string ("04:17 PM", "6:09 AM", "15:51", "6:09") to 24-hour railway time (HH:mm).
+     */
+    fun to24HourTime(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.isBlank()) return ""
+        val amPmMatch = Regex("^(\\d{1,2}):(\\d{2})(?::\\d{2})?\\s*([AaPp][Mm])$").matchEntire(trimmed)
+        if (amPmMatch != null) {
+            var hour = amPmMatch.groupValues[1].toInt()
+            val minute = amPmMatch.groupValues[2].toInt().coerceIn(0, 59)
+            val period = amPmMatch.groupValues[3].uppercase(Locale.US)
+            if (period == "AM" && hour == 12) {
+                hour = 0
+            } else if (period == "PM" && hour < 12) {
+                hour += 12
+            }
+            return String.format(Locale.US, "%02d:%02d", hour.coerceIn(0, 23), minute)
+        }
+        val plainMatch = Regex("^(\\d{1,2}):(\\d{2})(?::\\d{2})?$").matchEntire(trimmed)
+        if (plainMatch != null) {
+            val hour = plainMatch.groupValues[1].toInt().coerceIn(0, 23)
+            val minute = plainMatch.groupValues[2].toInt().coerceIn(0, 59)
+            return String.format(Locale.US, "%02d:%02d", hour, minute)
+        }
+        return trimmed
+    }
+
+    /**
+     * Normalizes "19-12-2026 04:17 PM" to "19-12-2026 16:17" for consistent 24-hour display.
+     */
+    fun format24HourDateTime(dateTimeStr: String): String {
+        val trimmed = dateTimeStr.trim()
+        if (trimmed.isBlank()) return ""
+        val firstSpace = trimmed.indexOf(' ')
+        return if (firstSpace > 0) {
+            val datePart = trimmed.substring(0, firstSpace)
+            val timePart = to24HourTime(trimmed.substring(firstSpace + 1).trim())
+            "$datePart $timePart"
+        } else {
+            trimmed
         }
     }
 }

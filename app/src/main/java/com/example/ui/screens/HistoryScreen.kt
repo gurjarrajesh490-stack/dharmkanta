@@ -683,8 +683,8 @@ private fun HistorySlipCard(
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    WeightMiniCol("GROSS", SlipDateTimeUtils.formatWeightKg(slip.grossWeightKg), slip.grossDateTime)
-                    WeightMiniCol("TARE", SlipDateTimeUtils.formatWeightKg(slip.tareWeightKg), slip.tareDateTime)
+                    WeightMiniCol("GROSS", SlipDateTimeUtils.formatWeightKg(slip.grossWeightKg), SlipDateTimeUtils.format24HourDateTime(slip.grossDateTime))
+                    WeightMiniCol("TARE", SlipDateTimeUtils.formatWeightKg(slip.tareWeightKg), SlipDateTimeUtils.format24HourDateTime(slip.tareDateTime))
                     WeightMiniCol(
                         label = "NET WEIGHT",
                         value = SlipDateTimeUtils.formatWeightKg(slip.netWeightKg),
