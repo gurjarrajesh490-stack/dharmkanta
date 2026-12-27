@@ -64,7 +64,7 @@ object SlipHtmlBuilder {
                   font-family: 'Liberation Mono', 'DejaVu Sans Mono', 'Consolas', 'Lucida Console', 'Roboto Mono', monospace;
                   font-size: ${basePt}pt;
                   font-weight: 500;
-                  line-height: 1.44;
+                  line-height: 1.15;
                   text-rendering: optimizeLegibility;
                 }
                 .slip-sheet {
@@ -80,7 +80,7 @@ object SlipHtmlBuilder {
                 }
                 .header {
                   text-align: center;
-                  margin-bottom: 4px;
+                  margin-bottom: 2px;
                 }
                 .company-name {
                   font-size: ${titlePt}pt;
@@ -102,7 +102,7 @@ object SlipHtmlBuilder {
                   width: 100%;
                   border: none;
                   border-top: 1px dashed #000000;
-                  margin: 5px 0;
+                  margin: 3px 0;
                   height: 0;
                 }
                 table {
@@ -113,7 +113,7 @@ object SlipHtmlBuilder {
                 }
                 td {
                   border: none;
-                  padding: 2px 2px;
+                  padding: 0 2px;
                   vertical-align: top;
                   font-weight: 500;
                   color: #000000;
@@ -133,24 +133,24 @@ object SlipHtmlBuilder {
                   padding-right: 8px;
                 }
                 .wt-lbl {
-                  width: 11%;
+                  width: 10%;
                 }
                 .wt-colon {
                   width: 2%;
                 }
                 .wt-val {
-                  width: 23%;
+                  width: 18%;
                   text-align: right;
-                  padding-right: 14px;
+                  padding-right: 12px;
                 }
                 .wt-date {
-                  width: 35%;
-                }
-                .wt-time {
                   width: 29%;
                 }
+                .wt-time {
+                  width: 41%;
+                }
                 .charges-row {
-                  padding: 2px 2px;
+                  padding: 0 2px;
                 }
                 .phone-footer {
                   text-align: center;
@@ -285,7 +285,7 @@ object SlipHtmlBuilder {
         sb.appendLine(
             String.format(
                 Locale.US,
-                "%-5s : %11s   %-16s   %s",
+                "%-5s : %9s  %-16s  %s",
                 "Gross", grossWt,
                 if (grossDate.isNotBlank()) "Date: $grossDate" else "",
                 if (grossTime.isNotBlank()) "Time: $grossTime" else ""
@@ -294,13 +294,13 @@ object SlipHtmlBuilder {
         sb.appendLine(
             String.format(
                 Locale.US,
-                "%-5s : %11s   %-16s   %s",
+                "%-5s : %9s  %-16s  %s",
                 "Tare", tareWt,
                 if (tareDate.isNotBlank()) "Date: $tareDate" else "",
                 if (tareTime.isNotBlank()) "Time: $tareTime" else ""
             ).trimEnd()
         )
-        sb.appendLine(String.format(Locale.US, "%-5s : %11s", "Net", netWt))
+        sb.appendLine(String.format(Locale.US, "%-5s : %9s", "Net", netWt))
         sb.appendLine(dashes)
         sb.appendLine(
             String.format(

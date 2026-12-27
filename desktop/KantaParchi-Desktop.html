@@ -248,24 +248,24 @@
       font-family: 'Consolas', 'Liberation Mono', 'DejaVu Sans Mono', 'Lucida Console', monospace;
       font-size: 13px;
       font-weight: 500;
-      line-height: 1.44;
+      line-height: 1.15;
       color: #000000;
     }
     .r-center { text-align: center; }
     .r-company { font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: #000000; overflow-wrap: break-word; }
     .r-addr { font-size: 12px; font-weight: 500; letter-spacing: 0.3px; color: #000000; margin-top: 2px; text-transform: uppercase; overflow-wrap: break-word; }
-    .r-dash { width: 100%; border: none; border-top: 1px dashed #000000; margin: 5px 0; height: 0; }
+    .r-dash { width: 100%; border: none; border-top: 1px dashed #000000; margin: 3px 0; height: 0; }
     .r-flex { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .r-table { width: 100%; border-collapse: collapse; table-layout: fixed; border: none; }
-    .r-table td { padding: 2px 2px; text-align: left; border: none; font-weight: 500; color: #000000; white-space: nowrap; vertical-align: top; }
+    .r-table td { padding: 0 2px; text-align: left; border: none; font-weight: 500; color: #000000; white-space: nowrap; vertical-align: top; }
     .r-table .meta-lbl { width: 18%; }
     .r-table .meta-col { width: 2%; }
     .r-table .meta-val { width: 30%; white-space: normal; overflow-wrap: break-word; word-break: break-word; padding-right: 8px; }
-    .r-table .wt-lbl { width: 11%; }
+    .r-table .wt-lbl { width: 10%; }
     .r-table .wt-col { width: 2%; }
-    .r-table .wt-val { width: 23%; text-align: right; padding-right: 14px; }
-    .r-table .wt-date { width: 35%; }
-    .r-table .wt-time { width: 29%; }
+    .r-table .wt-val { width: 18%; text-align: right; padding-right: 12px; }
+    .r-table .wt-date { width: 29%; }
+    .r-table .wt-time { width: 41%; }
     .r-phone { text-align: center; padding-top: 2px; padding-bottom: 0; margin-bottom: 0; font-weight: 500; color: #000000; overflow-wrap: break-word; }
     .cut-line {
       background: #FEE2E2;
@@ -1091,9 +1091,9 @@
       lines.push(`${padR('RST No.', 11)} : ${padR(slip.rstNo, 18)} ${padR('Vehicle No.', 11)} : ${String(slip.vehicleNo || '---').toUpperCase()}`);
       lines.push(`${padR('Party name', 11)} : ${padR(String(slip.partyName || '---').toUpperCase(), 18)} ${padR('MATERIAL', 11)} : ${String(slip.material || '---').toUpperCase()}`);
       lines.push(dashes);
-      lines.push(`${padR('Gross', 5)} : ${padL(fmtDotKg(slip.grossWeightKg), 11)}   ${padR(gDt.date ? 'Date: ' + gDt.date : '', 16)}   ${gDt.time ? 'Time: ' + gDt.time : ''}`.trimEnd());
-      lines.push(`${padR('Tare', 5)} : ${padL(fmtDotKg(slip.tareWeightKg), 11)}   ${padR(tDt.date ? 'Date: ' + tDt.date : '', 16)}   ${tDt.time ? 'Time: ' + tDt.time : ''}`.trimEnd());
-      lines.push(`${padR('Net', 5)} : ${padL(fmtDotKg(slip.netWeightKg), 11)}`);
+      lines.push(`${padR('Gross', 5)} : ${padL(fmtDotKg(slip.grossWeightKg), 9)}  ${padR(gDt.date ? 'Date: ' + gDt.date : '', 16)}  ${gDt.time ? 'Time: ' + gDt.time : ''}`.trimEnd());
+      lines.push(`${padR('Tare', 5)} : ${padL(fmtDotKg(slip.tareWeightKg), 9)}  ${padR(tDt.date ? 'Date: ' + tDt.date : '', 16)}  ${tDt.time ? 'Time: ' + tDt.time : ''}`.trimEnd());
+      lines.push(`${padR('Net', 5)} : ${padL(fmtDotKg(slip.netWeightKg), 9)}`);
       lines.push(dashes);
       lines.push(`${padR('Charges', 11)} : Rs ${padL(chgStr, 10)}`);
       lines.push(dashes);
@@ -1122,8 +1122,10 @@
       const padTop = 52;
       const padBottom = 48;
       const usableW = W - padX * 2;
-      const lineGap = 44;
-      const dashGap = 24;
+      const lineGap = 32;
+      const dashSpaceAbove = 14;
+      const dashSpaceBelow = 30;
+      const dashBlock = dashSpaceAbove + dashSpaceBelow;
 
       const wrapText = (ctx, text, maxWidth) => {
         const clean = String(text || '').trim();
@@ -1184,11 +1186,11 @@
         ? wrapText(mCtx, 'Ph : ' + String(slip.companyPhones).trim(), usableW)
         : [];
 
-      const totalH = padTop + companyLines.length * 42 + addrLines.length * 34 + dashGap * 2 + (row1Count + row2Count) * lineGap + dashGap * 2 + lineGap * 3 + dashGap * 2 + lineGap + dashGap * 2 + phoneLines.length * 38 + padBottom;
+      const totalH = padTop + 30 + companyLines.length * 40 + addrLines.length * 30 + dashBlock + (row1Count + row2Count) * lineGap + dashBlock + lineGap * 3 + dashBlock + lineGap + dashBlock + phoneLines.length * 32 + padBottom - 16;
 
       const canvas = document.createElement('canvas');
       canvas.width = W;
-      canvas.height = Math.ceil(totalH);
+      canvas.height = Math.max(240, Math.ceil(totalH));
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, W, canvas.height);
@@ -1197,29 +1199,29 @@
       const rightX = W - padX;
       let y = padTop + 30;
 
-      const drawDash = () => {
-        y += dashGap * 0.45;
+      const drawDash = (prevStep) => {
+        const dashY = y - prevStep + dashSpaceAbove;
         ctx.save();
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = 2;
         ctx.setLineDash([14, 8]);
         ctx.beginPath();
-        ctx.moveTo(padX, y);
-        ctx.lineTo(rightX, y);
+        ctx.moveTo(padX, dashY);
+        ctx.lineTo(rightX, dashY);
         ctx.stroke();
         ctx.restore();
-        y += dashGap * 1.55;
+        y = dashY + dashSpaceBelow;
       };
 
       ctx.fillStyle = '#000000';
       ctx.textAlign = 'center';
       ctx.font = `600 34px ${monoFont}`;
-      companyLines.forEach(line => { ctx.fillText(line, centerX, y); y += 42; });
+      companyLines.forEach(line => { ctx.fillText(line, centerX, y); y += 40; });
 
       ctx.font = `500 24px ${monoFont}`;
-      addrLines.forEach(line => { ctx.fillText(line, centerX, y); y += 34; });
+      addrLines.forEach(line => { ctx.fillText(line, centerX, y); y += 30; });
 
-      drawDash();
+      drawDash(addrLines.length ? 30 : 40);
 
       ctx.textAlign = 'left';
       ctx.font = `500 26px ${monoFont}`;
@@ -1241,15 +1243,14 @@
         if (matLines[i]) ctx.fillText(matLines[i], col2X + metaLblW, y);
         y += lineGap;
       }
-      y -= 10;
 
-      drawDash();
+      drawDash(lineGap);
 
       const gDt = splitDtParts(slip.grossDateTime);
       const tDt = splitDtParts(slip.tareDateTime);
-      const wtRightX = padX + 355;
-      const dateX = padX + 415;
-      const timeX = padX + 795;
+      const wtRightX = padX + 290;
+      const dateX = padX + 335;
+      const timeX = padX + 675;
 
       const drawWt = (lbl, kg, d, t) => {
         ctx.textAlign = 'left';
@@ -1265,20 +1266,19 @@
       drawWt('Gross', slip.grossWeightKg, gDt.date, gDt.time);
       drawWt('Tare', slip.tareWeightKg, tDt.date, tDt.time);
       drawWt('Net', slip.netWeightKg, '', '');
-      y -= 24;
 
-      drawDash();
+      drawDash(lineGap);
 
       const chg = Number(slip.chargesRs || 0);
       const chgStr = Number.isInteger(chg) ? String(chg) : chg.toFixed(2);
       ctx.textAlign = 'left';
       ctx.fillText(`Charges    : Rs      ${chgStr}`, padX, y);
-      y += 14;
+      y += lineGap;
 
-      drawDash();
+      drawDash(lineGap);
 
       ctx.textAlign = 'center';
-      phoneLines.forEach(line => { ctx.fillText(line, centerX, y + 6); y += 38; });
+      phoneLines.forEach(line => { ctx.fillText(line, centerX, y); y += 32; });
 
       return canvas;
     }
