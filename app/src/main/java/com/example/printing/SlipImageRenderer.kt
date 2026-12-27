@@ -128,52 +128,49 @@ object SlipImageRenderer {
             emptyList()
         }
 
-        val lineGap = 32f
-        val dashSpaceAbove = 14f
-        val dashSpaceBelow = 30f
-        val dashBlock = dashSpaceAbove + dashSpaceBelow
+        val lineGap = 44f
+        val dashGap = 24f
 
         // Compute exact tight height including any wrapped lines
-        var totalHeight = padTop + 30f
-        totalHeight += companyLines.size * 40f
-        totalHeight += addrLines.size * 30f
-        totalHeight += dashBlock // dash 1
+        var totalHeight = padTop + companyLines.size * 44f
+        totalHeight += addrLines.size * 34f
+        totalHeight += dashGap * 2f // dash 1
         totalHeight += (row1Lines + row2Lines) * lineGap
-        totalHeight += dashBlock // dash 2
+        totalHeight += dashGap * 2f // dash 2
         totalHeight += lineGap * 3f // Gross, Tare, Net
-        totalHeight += dashBlock // dash 3
+        totalHeight += dashGap * 2f // dash 3
         totalHeight += lineGap      // Charges
-        totalHeight += dashBlock // dash 4
+        totalHeight += dashGap * 2f // dash 4
         if (phoneLines.isNotEmpty()) {
-            totalHeight += phoneLines.size * 32f
+            totalHeight += phoneLines.size * 38f
         }
-        totalHeight += padBottom - 16f
+        totalHeight += padBottom
 
-        val bitmap = Bitmap.createBitmap(widthPx, totalHeight.toInt().coerceAtLeast(240), Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(widthPx, totalHeight.toInt(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(Color.WHITE)
 
         val centerX = widthPx / 2f
         val rightX = widthPx - padX
-        var y = padTop + 30f
+        var y = padTop + 32f
 
-        fun drawDash(prevStep: Float) {
-            val dashY = y - prevStep + dashSpaceAbove
-            canvas.drawLine(padX, dashY, rightX, dashY, dashPaint)
-            y = dashY + dashSpaceBelow
+        fun drawDash() {
+            y += dashGap * 0.45f
+            canvas.drawLine(padX, y, rightX, y, dashPaint)
+            y += dashGap * 1.55f
         }
 
         // 1. Company Header
         companyLines.forEach { line ->
             canvas.drawText(line, centerX, y, titlePaint)
-            y += 40f
+            y += 42f
         }
         addrLines.forEach { line ->
             canvas.drawText(line, centerX, y, addrPaint)
-            y += 30f
+            y += 34f
         }
 
-        drawDash(if (addrLines.isNotEmpty()) 30f else 40f)
+        drawDash()
 
         // 2. Two-Column Metadata (Wrapped safely inside each column)
         for (i in 0 until row1Lines) {
@@ -194,15 +191,16 @@ object SlipImageRenderer {
             matLines.getOrNull(i)?.let { canvas.drawText(it, col2X + metaLblWidth, y, bodyPaint) }
             y += lineGap
         }
+        y -= 10f
 
-        drawDash(lineGap)
+        drawDash()
 
-        // 3. Weights (Gross, Tare, Net — compact Balaji-style vertical & horizontal spacing)
+        // 3. Weights (Gross, Tare, Net with Date & Time — generous non-clipping spacing)
         val (grossDate, grossTime) = SlipDateTimeUtils.splitDateAndTime(slip.grossDateTime)
         val (tareDate, tareTime) = SlipDateTimeUtils.splitDateAndTime(slip.tareDateTime)
-        val wtRightX = padX + 290f
-        val dateX = padX + 335f
-        val timeX = padX + 675f
+        val wtRightX = padX + 355f
+        val dateX = padX + 415f
+        val timeX = padX + 795f
 
         fun drawWeightRow(label: String, weightKg: Long?, dateStr: String, timeStr: String) {
             canvas.drawText(String.format(Locale.US, "%-5s :", label), padX, y, bodyPaint)
@@ -219,20 +217,21 @@ object SlipImageRenderer {
         drawWeightRow("Gross", slip.grossWeightKg, grossDate, grossTime)
         drawWeightRow("Tare", slip.tareWeightKg, tareDate, tareTime)
         drawWeightRow("Net", slip.netWeightKg, "", "")
+        y -= 24f
 
-        drawDash(lineGap)
+        drawDash()
 
         // 4. Charges
         val chargesPlain = SlipDateTimeUtils.formatChargesPlain(slip.chargesRs)
         canvas.drawText("Charges    : Rs      $chargesPlain", padX, y, bodyPaint)
-        y += lineGap
+        y += 14f
 
-        drawDash(lineGap)
+        drawDash()
 
         // 5. Phone Footer
         phoneLines.forEach { line ->
-            canvas.drawText(line, centerX, y, footerPaint)
-            y += 32f
+            canvas.drawText(line, centerX, y + 6f, footerPaint)
+            y += 38f
         }
 
         val shareDir = File(context.cacheDir, "shared_slips").apply { mkdirs() }

@@ -229,9 +229,9 @@ fun FanfoldPaperSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 ClassicDashedLine(color = ink)
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 // 2-Column Metadata: RST No. / Vehicle No. & Party name / MATERIAL
                 ClassicMetaRow(
@@ -249,9 +249,9 @@ fun FanfoldPaperSheet(
                     ink = ink
                 )
 
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 ClassicDashedLine(color = ink)
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 // Gross / Tare / Net with Date & Time
                 ClassicWeightRow(
@@ -276,9 +276,9 @@ fun FanfoldPaperSheet(
                     ink = ink
                 )
 
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 ClassicDashedLine(color = ink)
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 // Charges Row
                 Text(
@@ -289,7 +289,7 @@ fun FanfoldPaperSheet(
                     color = ink
                 )
 
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 ClassicDashedLine(color = ink)
 
                 if (slip.companyPhones.isNotBlank()) {
@@ -345,7 +345,8 @@ private fun ClassicMetaRow(
 ) {
     Row(
         modifier = Modifier
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .padding(vertical = 1.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
@@ -353,7 +354,7 @@ private fun ClassicMetaRow(
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 8.8.sp,
-            lineHeight = 11.sp,
+            lineHeight = 12.sp,
             color = ink,
             modifier = Modifier.weight(1f),
             maxLines = 2
@@ -363,7 +364,7 @@ private fun ClassicMetaRow(
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 8.8.sp,
-            lineHeight = 11.sp,
+            lineHeight = 12.sp,
             color = ink,
             modifier = Modifier.weight(1f),
             maxLines = 2
@@ -380,7 +381,9 @@ private fun ClassicWeightRow(
     ink: Color
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -388,9 +391,8 @@ private fun ClassicWeightRow(
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 8.8.sp,
-            lineHeight = 11.sp,
             color = ink,
-            modifier = Modifier.weight(0.16f),
+            modifier = Modifier.weight(0.18f),
             maxLines = 1,
             softWrap = false
         )
@@ -399,12 +401,11 @@ private fun ClassicWeightRow(
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 8.8.sp,
-            lineHeight = 11.sp,
             color = ink,
             textAlign = TextAlign.End,
             modifier = Modifier
-                .weight(0.21f)
-                .padding(end = 6.dp),
+                .weight(0.24f)
+                .padding(end = 5.dp),
             maxLines = 1,
             softWrap = false
         )
@@ -413,9 +414,8 @@ private fun ClassicWeightRow(
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 7.8.sp,
-            lineHeight = 11.sp,
             color = ink,
-            modifier = Modifier.weight(0.32f),
+            modifier = Modifier.weight(0.31f),
             maxLines = 1,
             softWrap = false
         )
@@ -424,10 +424,9 @@ private fun ClassicWeightRow(
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 7.8.sp,
-            lineHeight = 11.sp,
             color = ink,
-            textAlign = TextAlign.Start,
-            modifier = Modifier.weight(0.31f),
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(0.27f),
             maxLines = 1,
             softWrap = false
         )
